@@ -1,0 +1,57 @@
+{
+  "pkc": 1,
+  "id": "hedgehog",
+  "name": "Riccio",
+  "kind": "animal",
+  "author": "Alain Martini",
+  "license": "CC-BY-4.0",
+  "colors": [
+    {
+      "slot": "quills",
+      "label": "Aculei",
+      "default": "#a17b5c",
+      "presets": ["#a17b5c", "#6b5a52", "#c9a37c", "#e9dcc9", "#8d8fa6", "#b9785f"]
+    },
+    {
+      "slot": "fur",
+      "label": "Muso e pancia",
+      "default": "#fbe6c8",
+      "presets": ["#fbe6c8", "#fffaf0", "#f3d2b4", "#e8dccd", "#ffe3e3"]
+    },
+    {
+      "slot": "nose",
+      "label": "Naso",
+      "default": "#5a4038",
+      "presets": ["#5a4038", "#2f2623", "#c9746b", "#8a5a44"]
+    },
+    {
+      "slot": "accent",
+      "label": "Oggetto",
+      "default": "#e5604d",
+      "presets": ["#e5604d", "#9cc45a", "#f2b84b", "#f08a4b", "#f08fae", "#8f7bd6"]
+    }
+  ],
+  "variants": [
+    {
+      "group": "quills",
+      "label": "Aculei",
+      "default": "spiky",
+      "options": [
+        { "id": "spiky", "label": "A punta" },
+        { "id": "soft", "label": "Morbidi" },
+        { "id": "crest", "label": "Con la cresta" }
+      ]
+    },
+    {
+      "group": "item",
+      "label": "Sugli aculei",
+      "default": "apple",
+      "options": [
+        { "id": "none", "label": "Niente" },
+        { "id": "apple", "label": "Mela" },
+        { "id": "leaf", "label": "Foglia" },
+        { "id": "flower", "label": "Fiore" }
+      ]
+    }
+  ]
+}

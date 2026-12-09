@@ -1,0 +1,66 @@
+{
+  "pkc": 1,
+  "id": "mushroom",
+  "name": "Funghetto",
+  "kind": "plant",
+  "author": "Alain Martini",
+  "license": "CC-BY-4.0",
+  "colors": [
+    {
+      "slot": "cap",
+      "label": "Cappello",
+      "default": "#e8604c",
+      "presets": ["#e8604c", "#c98a5b", "#f2b84b", "#7fb7d9", "#b48ad6", "#f08fae", "#6fae90"]
+    },
+    {
+      "slot": "spots",
+      "label": "Macchie",
+      "default": "#fff6e8",
+      "presets": ["#fff6e8", "#ffe08a", "#ffd0d8", "#5a4038", "#cfe8ff"]
+    },
+    {
+      "slot": "stem",
+      "label": "Gambo",
+      "default": "#fbeedd",
+      "presets": ["#fbeedd", "#ffffff", "#f3d9bd", "#e6e0d8", "#ffe7ec"]
+    },
+    {
+      "slot": "accent",
+      "label": "Dettagli",
+      "default": "#f2b84b",
+      "presets": ["#f2b84b", "#e8826f", "#7f9be0", "#6fae90", "#f08fae", "#b48ad6"]
+    }
+  ],
+  "variants": [
+    {
+      "group": "cap",
+      "label": "Cappello",
+      "default": "round",
+      "options": [
+        { "id": "round", "label": "Tondo" },
+        { "id": "pointy", "label": "A punta" },
+        { "id": "flat", "label": "Largo" }
+      ]
+    },
+    {
+      "group": "pattern",
+      "label": "Disegno",
+      "default": "spots",
+      "options": [
+        { "id": "spots", "label": "A pois" },
+        { "id": "stripes", "label": "A righe" },
+        { "id": "plain", "label": "Tinta unita" }
+      ]
+    },
+    {
+      "group": "friend",
+      "label": "Compagnia",
+      "default": "none",
+      "options": [
+        { "id": "none", "label": "Nessuno" },
+        { "id": "baby", "label": "Funghetto piccolo" },
+        { "id": "ladybug", "label": "Coccinella" }
+      ]
+    }
+  ]
+}

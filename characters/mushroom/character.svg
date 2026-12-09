@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" data-pk="1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Funghetto</title>
+
+  <!-- Ground shadow -->
+  <ellipse cx="100" cy="190" rx="62" ry="7" fill="#4a3a33" opacity="0.12"/>
+
+  <!-- Grass behind the foot -->
+  <path d="M24 191 Q25 182 21 177 M32 191 Q32 179 36 173 M176 191 Q175 182 179 177 M168 191 Q168 179 164 173" stroke-width="4" stroke="#7fae72"/>
+
+  <g data-pk-anim="breathe">
+    <!-- Raised arms when done (behind the stem) -->
+    <g data-pk-state="done" display="none">
+      <path d="M52 164 L29 140 M148 164 L171 140" stroke-width="19" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+      <path d="M52 164 L29 140 M148 164 L171 140" stroke-width="11" stroke="#fbeedd" data-pk-stroke="stem"/>
+    </g>
+
+    <!-- Stem: the body, with the face on it -->
+    <path d="M62 94 C56 118 42 144 44 166 C46 182 72 188 100 188 C128 188 154 182 156 166 C158 144 144 118 138 94 Z" stroke-width="4" fill="#fbeedd" data-pk-fill="stem" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+    <!-- The little skirt under the cap -->
+    <path d="M64 105 Q73 116 84 109 Q92 118 100 110 Q108 118 116 109 Q127 116 136 105" stroke-width="4" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+
+    <!-- Hands at the sides -->
+    <g data-pk-state="idle break">
+      <ellipse cx="45" cy="173" rx="9.5" ry="8" stroke-width="4" fill="#fbeedd" data-pk-fill="stem" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+      <ellipse cx="155" cy="173" rx="9.5" ry="8" stroke-width="4" fill="#fbeedd" data-pk-fill="stem" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+    </g>
+
+    <!-- Face -->
+    <ellipse cx="58" cy="160" rx="8" ry="5.5" fill="#f58f8a" opacity="0.5"/>
+    <ellipse cx="142" cy="160" rx="8" ry="5.5" fill="#f58f8a" opacity="0.5"/>
+
+    <g data-pk-state="idle focus done">
+      <g data-pk-eye="1" data-pk-eye-range="3 4.5">
+        <g data-pk-blink="1">
+          <ellipse cx="77" cy="142" rx="13.5" ry="15" fill="#fffdf8" stroke-width="3" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+          <g data-pk-pupil="1">
+            <circle cx="77" cy="142" r="10" fill="#33261f"/>
+            <circle cx="73.3" cy="137.8" r="3.6" fill="#ffffff"/>
+            <circle cx="81" cy="146.2" r="1.8" fill="#ffffff"/>
+          </g>
+        </g>
+      </g>
+      <g data-pk-eye="1" data-pk-eye-range="3 4.5">
+        <g data-pk-blink="1">
+          <ellipse cx="123" cy="142" rx="13.5" ry="15" fill="#fffdf8" stroke-width="3" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+          <g data-pk-pupil="1">
+            <circle cx="123" cy="142" r="10" fill="#33261f"/>
+            <circle cx="119.3" cy="137.8" r="3.6" fill="#ffffff"/>
+            <circle cx="127" cy="146.2" r="1.8" fill="#ffffff"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <!-- Closed, happy eyes on a break -->
+    <path data-pk-state="break" display="none" d="M64 146 Q77 132 90 146 M110 146 Q123 132 136 146" stroke-width="4.5" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+    <!-- Reading glasses when focused -->
+    <g data-pk-state="focus" display="none">
+      <circle cx="77" cy="142" r="19" stroke-width="3.5" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+      <circle cx="123" cy="142" r="19" stroke-width="3.5" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+      <path d="M96 140 Q100 136 104 140 M58 140 L49 136 M142 140 L151 136" stroke-width="3.5" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+    </g>
+
+    <path data-pk-state="idle focus break" d="M92 162 Q100 170 108 162" stroke-width="3.2" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+    <path data-pk-state="done" display="none" d="M91 161 Q100 163 109 161 Q109 174 100 174 Q91 174 91 161 Z" fill="#e0736a" stroke-width="3" stroke="#3c3020" data-pk-stroke="stem-ink"/>
+
+    <!-- Cap: every shape carries its own spots and stripes -->
+    <g data-pk-anim="bob">
+      <g data-pk-variant-group="cap" data-pk-variant="round">
+        <path d="M12 86 C12 40 52 14 100 14 C148 14 188 40 188 86 C188 98 166 102 100 102 C34 102 12 98 12 86 Z" stroke-width="4" fill="#e8604c" data-pk-fill="cap" stroke="#a83626" data-pk-stroke="cap-dark"/>
+        <g data-pk-variant-group="pattern" data-pk-variant="spots">
+          <circle cx="100" cy="42" r="13" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="54" cy="62" r="11" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="148" cy="60" r="12" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="82" cy="84" r="7" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="124" cy="86" r="6" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="30" cy="86" r="5" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="170" cy="87" r="5" fill="#fff6e8" data-pk-fill="spots"/>
+        </g>
+        <g data-pk-variant-group="pattern" data-pk-variant="stripes" display="none">
+          <path d="M50 42 Q100 24 150 42 M26 76 Q100 48 174 76" stroke-width="9" stroke="#fff6e8" data-pk-stroke="spots"/>
+        </g>
+      </g>
+      <g data-pk-variant-group="cap" data-pk-variant="pointy" display="none">
+        <path d="M14 90 C42 80 74 48 94 16 C98 9 108 9 112 16 C126 48 158 80 186 90 C192 99 164 103 100 103 C36 103 8 99 14 90 Z" stroke-width="4" fill="#e8604c" data-pk-fill="cap" stroke="#a83626" data-pk-stroke="cap-dark"/>
+        <g data-pk-variant-group="pattern" data-pk-variant="spots">
+          <circle cx="103" cy="38" r="8" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="80" cy="68" r="10" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="124" cy="72" r="9" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="52" cy="89" r="6.5" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="150" cy="90" r="6" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="100" cy="90" r="6" fill="#fff6e8" data-pk-fill="spots"/>
+        </g>
+        <g data-pk-variant-group="pattern" data-pk-variant="stripes" display="none">
+          <path d="M86 44 Q103 37 120 44 M54 80 Q100 60 146 80" stroke-width="9" stroke="#fff6e8" data-pk-stroke="spots"/>
+        </g>
+      </g>
+      <g data-pk-variant-group="cap" data-pk-variant="flat" display="none">
+        <path d="M8 84 C12 54 52 36 100 36 C148 36 188 54 192 84 C192 96 162 102 100 102 C38 102 8 96 8 84 Z" stroke-width="4" fill="#e8604c" data-pk-fill="cap" stroke="#a83626" data-pk-stroke="cap-dark"/>
+        <g data-pk-variant-group="pattern" data-pk-variant="spots">
+          <circle cx="100" cy="56" r="11" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="58" cy="68" r="10" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="142" cy="68" r="10" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="27" cy="84" r="5.5" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="173" cy="84" r="5.5" fill="#fff6e8" data-pk-fill="spots"/>
+          <circle cx="100" cy="88" r="6.5" fill="#fff6e8" data-pk-fill="spots"/>
+        </g>
+        <g data-pk-variant-group="pattern" data-pk-variant="stripes" display="none">
+          <path d="M54 56 Q100 42 146 56 M24 82 Q100 58 176 82" stroke-width="9" stroke="#fff6e8" data-pk-stroke="spots"/>
+        </g>
+      </g>
+      <g data-pk-variant-group="pattern" data-pk-variant="plain" display="none"/>
+    </g>
+  </g>
+
+  <!-- Grass in front of the foot -->
+  <path d="M40 191 Q41 184 45 181 M160 191 Q159 184 155 181" stroke-width="4" stroke="#7fae72"/>
+
+  <!-- Company -->
+  <g data-pk-variant-group="friend" data-pk-variant="none"/>
+  <g data-pk-variant-group="friend" data-pk-variant="baby" display="none">
+    <path d="M169 192 C169 185 170 181 171 178 H181 C182 181 183 185 183 192 Z" stroke-width="3.5" fill="#fbeedd" data-pk-fill="stem" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+    <path d="M161 178 C161 165 169 158 176 158 C183 158 191 165 191 178 C191 182 161 182 161 178 Z" stroke-width="3.5" fill="#e8604c" data-pk-fill="cap" stroke="#a83626" data-pk-stroke="cap-dark"/>
+    <circle cx="172" cy="168" r="3.2" fill="#fff6e8" data-pk-fill="spots"/>
+    <circle cx="182" cy="172" r="2.4" fill="#fff6e8" data-pk-fill="spots"/>
+  </g>
+  <g data-pk-variant-group="friend" data-pk-variant="ladybug" display="none">
+    <path d="M20 168 L17 163 M26 168 L29 163" stroke-width="3" stroke="#4a3a33"/>
+    <circle cx="23" cy="172" r="5.5" fill="#4a3a33"/>
+    <circle cx="23" cy="182" r="10" stroke-width="3" fill="#f2b84b" data-pk-fill="accent" stroke="#b8831f" data-pk-stroke="accent-dark"/>
+    <path d="M23 173 V191" stroke-width="3" stroke="#4a3a33"/>
+    <circle cx="18" cy="179" r="2.2" fill="#4a3a33"/>
+    <circle cx="28" cy="179" r="2.2" fill="#4a3a33"/>
+    <circle cx="18.5" cy="186" r="2.2" fill="#4a3a33"/>
+    <circle cx="27.5" cy="186" r="2.2" fill="#4a3a33"/>
+  </g>
+
+  <!-- A book and both hands on it when focused -->
+  <g data-pk-state="focus" display="none">
+    <path d="M60 177 Q80 170 100 177 Q120 170 140 177 V192 Q120 186 100 192 Q80 186 60 192 Z" stroke-width="4" fill="#fff9ec" stroke="#9b8f84"/>
+    <path d="M100 177 V192" stroke-width="4" stroke="#f2b84b" data-pk-stroke="accent"/>
+    <path d="M70 183 Q80 180 90 183 M110 183 Q120 180 130 183" stroke-width="3" stroke="#cfc4b8"/>
+    <g data-pk-anim="wiggle">
+      <ellipse cx="57" cy="181" rx="9.5" ry="8" stroke-width="4" fill="#fbeedd" data-pk-fill="stem" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+    </g>
+    <g data-pk-anim="wiggle" data-pk-phase="0.5">
+      <ellipse cx="143" cy="181" rx="9.5" ry="8" stroke-width="4" fill="#fbeedd" data-pk-fill="stem" stroke="#e6bf8c" data-pk-stroke="stem-dark"/>
+    </g>
+  </g>
+
+  <!-- A butterfly comes by during a break -->
+  <g data-pk-state="break" display="none">
+    <g data-pk-anim="wag" data-pk-origin="166 28" data-pk-speed="2.5">
+      <path d="M165 28 C155 9 139 14 143 28 C145 40 157 40 165 28 Z" stroke-width="3" fill="#f2b84b" data-pk-fill="accent" stroke="#b8831f" data-pk-stroke="accent-dark"/>
+    </g>
+    <g data-pk-anim="wag" data-pk-origin="166 28" data-pk-speed="2.5" data-pk-phase="0.5">
+      <path d="M167 28 C177 9 192 14 189 28 C187 40 175 40 167 28 Z" stroke-width="3" fill="#f2b84b" data-pk-fill="accent" stroke="#b8831f" data-pk-stroke="accent-dark"/>
+    </g>
+    <path d="M166 21 V37 M166 21 L162 13 M166 21 L170 13" stroke-width="3.5" stroke="#5b4a40"/>
+  </g>
+
+  <!-- Confetti when done -->
+  <g data-pk-state="done" display="none">
+    <g data-pk-anim="float">
+      <path d="M20 22 Q22.2 29.8 30 32 Q22.2 34.2 20 42 Q17.8 34.2 10 32 Q17.8 29.8 20 22 Z" fill="#f4b93a"/>
+    </g>
+    <g data-pk-anim="float" data-pk-phase="0.45">
+      <path d="M182 16 Q184 23 191 25 Q184 27 182 34 Q180 27 173 25 Q180 23 182 16 Z" fill="#f4b93a"/>
+    </g>
+    <g data-pk-anim="float" data-pk-phase="0.25">
+      <circle cx="48" cy="10" r="4" fill="#7fbf7a"/>
+      <circle cx="10" cy="122" r="3.5" fill="#f08fae"/>
+    </g>
+    <g data-pk-anim="float" data-pk-phase="0.75">
+      <circle cx="190" cy="124" r="3.5" fill="#7f9be0"/>
+      <circle cx="152" cy="9" r="3.5" fill="#f08fae"/>
+    </g>
+  </g>
+</svg>
