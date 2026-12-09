@@ -44,14 +44,16 @@ raggio d'azione). Le scritte di quei fogli sono in inglese.
 2. Apri Pomodoro Paws e vai su **Personalizza**.
 3. Premi **Aggiungi personaggio** e scegli il file che hai scaricato.
 
-Tutto qui: il personaggio compare insieme agli altri e puoi cambiargli colori e forme come a
-qualsiasi altro. L'app non scarica mai niente da sola, e ripulisce ogni file che riceve prima
-di mostrarlo.
+Tutto qui: il personaggio compare nel gruppo **Aggiunti** e puoi cambiargli colori e forme come
+a qualsiasi altro. L'app non scarica mai niente da sola, e controlla e ripulisce ogni file che
+riceve prima di mostrarlo. Puoi tenere fino a 24 personaggi aggiunti; una piccola **×** sulla
+scheda lo toglie.
 
 Il file `.pkc.json` non è altro che i due file del personaggio riuniti in uno (`manifest.json`
 e `character.svg`, che trovi in [`characters/<id>/`](characters)). L'app accetta anche i due
-file separati, scelti insieme. Una versione dell'app senza il pulsante *Aggiungi personaggio*
-non sa ancora aggiungere personaggi.
+file separati, scelti insieme. Per passare ad altri un personaggio che hai personalizzato,
+premi **Esporta personaggio** nella stessa pagina: salva un `.pkc.json` con i tuoi colori e le
+tue forme come predefiniti.
 
 ## Disegna il tuo, in cinque passi
 

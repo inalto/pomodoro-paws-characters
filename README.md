@@ -45,14 +45,16 @@ those sheets are in English.
    Italian).
 3. Press **Aggiungi personaggio** (Add character) and choose the file you downloaded.
 
-That is all: the character appears with the others, and you can recolour and reshape it like
-any other. The app never downloads anything by itself, and it cleans every file it is given
-before showing it.
+That is all: the character appears in the group **Aggiunti** (Added), and you can recolour and
+reshape it like any other. The app never downloads anything by itself, and it checks and cleans
+every file it is given before showing it. You can keep up to 24 added characters; a small **×**
+on a card removes it.
 
 The `.pkc.json` file is just the character's two files in one (`manifest.json` and
 `character.svg`, which you find in [`characters/<id>/`](characters)). The app accepts the two
-loose files as well, chosen together. A version of the app without the *Aggiungi personaggio*
-button cannot add characters yet.
+loose files as well, chosen together. To pass on a character you have customised, press
+**Esporta personaggio** (Export character) in the same page: it saves a `.pkc.json` with your
+colours and shapes as its defaults.
 
 ## Draw your own, in five steps
 
@@ -65,8 +67,8 @@ or newer, and Git.
    `character.svg` and a `manifest.json` that already pass every check.
 3. **Draw.** Replace the starter's shapes with yours and tag them with the `data-pk-*`
    attributes: the [authoring guide](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creating-characters.en.md)
-   walks you through it, the [format reference](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md)
-   (in Italian) has every detail.
+   walks you through it, the [format reference](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.en.md)
+   has every detail.
 4. **Check.** `npm run validate -- my-character` tells you exactly what is missing. When it
    passes, `npm run build` writes the bundle and the previews: open
    `previews/my-character.sheet.svg` and look at your character in every state, shape and

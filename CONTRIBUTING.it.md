@@ -31,7 +31,8 @@ repository dell'app:
 - la guida per chi disegna: [docs/guide/creare-personaggi.it.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creare-personaggi.it.md)
   (in inglese: [creating-characters.en.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creating-characters.en.md));
 - il formato, PKC v1, con tutti gli attributi e tutte le regole di validazione:
-  [docs/character-format.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md).
+  [docs/character-format.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md)
+  (in inglese: [character-format.en.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.en.md)).
 
 Questa pagina non li ripete. Dice che cosa si chiede a un personaggio *in questo repository*.
 
@@ -167,10 +168,13 @@ In più rispetto a ciò che chiede il formato:
   opzioni, e ogni opzione deve esistere nel disegno). Con due o tre gruppi un personaggio è
   molto più divertente da personalizzare.
 
-**Tipo.** `kind` ha due valori perché l'app elenca i personaggi in due gruppi, *Animali* e
-*Piante*. `"plant"` è per le piante e i funghi, cioè per tutto ciò che cresce dove sta.
-`"animal"` è per tutto il resto: animali, creature immaginarie, oggetti con una faccia. Un
-fungo è `plant`, un fantasma o una teiera sono `animal`.
+**Tipo.** `kind` ha due valori. `"plant"` è per le piante e i funghi, cioè per tutto ciò che
+cresce dove sta. `"animal"` è per tutto il resto: animali, creature immaginarie, oggetti con
+una faccia. Un fungo è `plant`, un fantasma o una teiera sono `animal`. Le regole di disegno
+sono le stesse per tutti e due, occhi compresi. Nell'app il tipo si legge quando qualcuno
+aggiunge il personaggio (*Tipo*) e divide i dieci personaggi inclusi in *Animali* e *Piante*;
+ogni personaggio aggiunto, il tuo compreso, sta nel gruppo *Aggiunti*, qualunque sia il suo
+tipo.
 
 **Lingua.** Il formato ha un solo testo per `name` e per ogni `label`, e l'app lo mostra così
 come lo scrivi, in qualunque lingua sia la sua interfaccia. I dieci personaggi inclusi e il
@@ -192,6 +196,10 @@ stesso codice (vedi [tools/README.md](tools/README.md)). Quelle su cui si inciam
 - niente che esca dal file: nessun gestore di eventi, nessun `href` o `url(...)` esterno,
   niente `data:` o `javascript:`, niente `@import`, e negli attributi solo le funzioni CSS
   elencate dal formato;
+- **al massimo 2000 elementi disegnati**, contando ogni copia fatta da un `<use>` (anche le
+  copie di copie) e un `clipPath` o una `mask` di nuovo per ogni elemento che li usa; nessun
+  riferimento che riporti a se stesso, e al massimo 256 livelli di elementi uno dentro l'altro.
+  Un personaggio di questo tipo ne disegna molto meno di 200;
 - **almeno un occhio che segue il puntatore**: un `data-pk-eye` con dentro un `data-pk-pupil`.
   Vale anche per le piante;
 - ogni slot colore del manifest è usato nel disegno, e ogni elemento collegato a uno slot ha
@@ -205,10 +213,12 @@ E le regole di questo repository:
   di mostrarlo. Qui un file deve attraversare quella pulizia *senza cambiare*: se la pulizia
   toglierebbe qualcosa, il file è rifiutato, così nessuno deve chiedersi che aspetto abbia un
   personaggio dopo essere stato ripulito.
-- Niente `<!DOCTYPE>` e niente istruzioni di elaborazione (`<?xml-stylesheet …?>` e simili).
-  La dichiarazione XML `<?xml version="1.0"?>` va bene. Le parole `<!DOCTYPE` e `<!ENTITY` non
-  devono comparire in nessun punto del file, nemmeno dentro un commento: l'app le cerca nel
-  testo così com'è e rifiuta il file.
+- Niente `<!DOCTYPE>`, niente istruzioni di elaborazione (`<?xml-stylesheet …?>` e simili) e
+  niente sezioni CDATA (`<![CDATA[…]]>`): l'app le butta via. La dichiarazione XML
+  `<?xml version="1.0"?>` va bene, e vanno bene anche i commenti: l'app butta via pure quelli,
+  quindi non arrivano mai a chi usa il personaggio, ma sono utili nel file che si rilegge. Le
+  parole `<!DOCTYPE` e `<!ENTITY` non devono comparire in nessun punto del file, nemmeno dentro
+  un commento: l'app le cerca nel testo così com'è e rifiuta il file.
 - **Ogni stato del timer è diverso dall'attesa.** `focus`, `break` e `done` hanno ciascuno
   almeno un elemento con `data-pk-state` che in quello stato compare, oppure scompare: un
   oggetto, un'espressione, una posa. (L'app lo chiede solo ai suoi personaggi inclusi.)
@@ -283,15 +293,19 @@ primo basta questo repository.
    ignorata da Git: non metterla nel commit.
 2. **Nell'app.** Apri Pomodoro Paws, vai su **Personalizza** e premi **Aggiungi
    personaggio**. Scegli `bundles/il-mio-personaggio.pkc.json`, oppure i due file separati
-   `character.svg` e `manifest.json` insieme. Il personaggio si aggiunge agli altri: sotto
-   **Anteprima**, il selettore **Cosa sta facendo** lo mostra *In attesa* (idle), *Al lavoro*
-   (focus), *In pausa* (break) e *Festeggia* (done). Poi fagli attraversare un Pomodoro
-   intero.
+   `character.svg` e `manifest.json` insieme. L'app controlla il personaggio e te lo mostra con
+   nome, tipo, autore e licenza: premi **Aggiungi**. Entra nel gruppo **Aggiunti**, dove lo
+   selezioni. Sotto **Anteprima**, il selettore **Cosa sta facendo** lo mostra *In attesa*
+   (idle), *Al lavoro* (focus), *In pausa* (break) e *Festeggia* (done). Poi fagli attraversare
+   un Pomodoro intero. Se l'app lo rifiuta, elenca i problemi, gli stessi di
+   `npm run validate`, e non salva nulla. Aggiungendo di nuovo lo stesso id compare
+   **Sostituisci**, così puoi continuare a disegnare e a riaggiungere. L'app tiene al massimo
+   24 personaggi aggiunti; una piccola **×** sulla scheda ne toglie uno.
 
-Il riferimento è l'app, quindi il secondo modo va fatto ogni volta che puoi. **Se nella tua
-versione dell'app non c'è il pulsante *Aggiungi personaggio*, quella versione non sa ancora
-aggiungere personaggi**: allora per una pull request basta `npm run play`. Scrivilo nella
-pull request, e chi mantiene il repository proverà il personaggio nell'app.
+Il riferimento è l'app, quindi il secondo modo va fatto ogni volta che puoi, e scrivi nella
+pull request che l'hai fatto. Vale anche il percorso inverso: **Esporta personaggio**, nella
+stessa pagina, salva il personaggio che stai guardando in un file `.pkc.json`, con i tuoi
+colori e le tue forme come predefiniti se lo chiedi.
 
 ## Apri la pull request
 

@@ -1,7 +1,7 @@
 // Fixtures shared by the tests: one small valid character, and one broken copy of it for every
 // rule of PKC v1. The parity test feeds the same cases to the app's own validator.
 import assert from 'node:assert/strict';
-import { PKC_MAX_BYTES } from '../lib/pkc.mjs';
+import { PKC_MAX_BYTES, PKC_MAX_DRAWN_ELEMENTS } from '../lib/pkc.mjs';
 
 /** A small character that is valid for PKC v1 and for this repository. */
 export const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" data-pk="1">
@@ -72,6 +72,15 @@ const gradient = (stops, onGradient = '') =>
  * @property {boolean} [stripped] the app's sanitizer would remove something from this file
  */
 
+/** `levels` groups, each made of `fan` copies of the one before: fan^levels shapes from a few hundred bytes. */
+export function useBomb(levels, fan) {
+  let defs = '<defs><g id="b0"><path d="M0 0h1" stroke="#000000"/></g>';
+  for (let i = 1; i <= levels; i++) defs += `<g id="b${i}">${`<use href="#b${i - 1}"/>`.repeat(fan)}</g>`;
+  return `${defs}</defs><use href="#b${levels}"/>`;
+}
+
+const bigClip = `<clipPath id="c">${'<rect width="1" height="1"/>'.repeat(60)}</clipPath>${'<rect width="1" height="1" clip-path="url(#c)"/>'.repeat(60)}`;
+
 /** @type {Case[]} */
 export const CASES = [
   // --- valid -----------------------------------------------------------------------------
@@ -129,6 +138,8 @@ export const CASES = [
   { name: 'a viewBox written with commas', svg: swap('viewBox="0 0 200 200"', 'viewBox="0,0,200,200"'), manifest: manifest(), expect: null },
   { name: 'comments, a title and character data', svg: add('<!-- a comment --><title>Blob &amp; friends</title><desc><![CDATA[<not markup>]]></desc>'), manifest: manifest(), expect: null },
   { name: 'an XML declaration', svg: `<?xml version="1.0" encoding="UTF-8"?>\n${SVG}`, manifest: manifest(), expect: null },
+  { name: 'a reasonable use of <use>', svg: add(useBomb(2, 10)), manifest: manifest(), expect: null },
+  { name: 'a clip shared by a few shapes', svg: add('<defs><clipPath id="c"><rect width="9" height="9"/></clipPath></defs><circle r="2" clip-path="url(#c)"/><circle r="3" style="clip-path:url( #c )"/>'), manifest: manifest(), expect: null },
   { name: 'a manifest without presets', svg: SVG, manifest: edited((m) => void delete m.colors[0].presets), expect: null },
 
   // --- document --------------------------------------------------------------------------
@@ -245,6 +256,26 @@ export const CASES = [
     stripped: true,
   },
   { name: 'an unknown CSS function', svg: add('<circle r="3" fill="color-mix(in srgb, red, blue)"/>'), manifest: manifest(), expect: /attribute fill/, stripped: true },
+
+  // --- what the browser draws ---------------------------------------------------------------
+  { name: 'nested <use> that would draw millions of shapes', svg: add(useBomb(7, 10)), manifest: manifest(), expect: new RegExp(`draws more than ${PKC_MAX_DRAWN_ELEMENTS} elements`) },
+  { name: 'one big clip referenced by many shapes', svg: add(bigClip), manifest: manifest(), expect: new RegExp(`draws more than ${PKC_MAX_DRAWN_ELEMENTS} elements`) },
+  {
+    name: 'a mask redrawn by a style reference',
+    svg: add(`<mask id="m">${'<rect width="1" height="1"/>'.repeat(60)}</mask>${'<rect width="1" height="1" style="mask:url(#m)"/>'.repeat(60)}`),
+    manifest: manifest(),
+    expect: new RegExp(`draws more than ${PKC_MAX_DRAWN_ELEMENTS} elements`),
+  },
+  {
+    name: 'a prefixed reference used many times',
+    svg: add(`<defs><g id="d">${'<rect width="1" height="1"/>'.repeat(50)}</g></defs>${'<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#d"/>'.repeat(50)}`),
+    manifest: manifest(),
+    expect: new RegExp(`draws more than ${PKC_MAX_DRAWN_ELEMENTS} elements`),
+  },
+  { name: 'a <use> that leads back to itself', svg: add('<g id="a"><use href="#a"/></g>'), manifest: manifest(), expect: /a <use>, clip-path or mask reference leads back to itself/ },
+  { name: 'two groups that use each other', svg: add('<g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g>'), manifest: manifest(), expect: /leads back to itself/ },
+  { name: 'a clip that uses itself', svg: add('<clipPath id="c"><rect width="1" height="1" clip-path="url(#c)"/></clipPath>'), manifest: manifest(), expect: /leads back to itself/ },
+  { name: 'elements nested 300 levels deep', svg: add(`${'<g>'.repeat(300)}${'</g>'.repeat(300)}`), manifest: manifest(), expect: /nested more than 256 levels deep/ },
 
   // --- colors ----------------------------------------------------------------------------
   { name: 'a slot missing from the manifest', svg: add('<circle r="3" fill="#ff0000" data-pk-fill="nose"/>'), manifest: manifest(), expect: /slot "nose" is used but not declared/ },
@@ -374,3 +405,45 @@ export const CASES = [
   { name: 'no color list', svg: SVG, manifest: edited((m) => void delete m.colors), expect: /manifest\.colors: must be an array/ },
   { name: 'variants that are not a list', svg: SVG, manifest: edited((m) => void (m.variants = {})), expect: /manifest\.variants: must be an array/ },
 ];
+
+/**
+ * What the app's import refuses on top of the validator, or in the text around it. Each case is
+ * given as the app sees it (a manifest object and the text of the SVG); `repo` says which of this
+ * repository's rules must say no as well: `validator` (lib/pkc.mjs), `manifest` or `svg` (repo-rules).
+ * @typedef {{ name: string, svg: string, manifest: any, repo: 'validator' | 'manifest' | 'svg' }} ImportCase
+ */
+const char = (code) => String.fromCodePoint(code);
+const withManifest = (edit) => edited(edit);
+
+/** @type {ImportCase[]} */
+export const IMPORT_CASES = [
+  { name: 'nested <use> that would freeze the page', svg: add(useBomb(7, 10)), manifest: manifest(), repo: 'validator' },
+  { name: 'a <use> that leads back to itself', svg: add('<g id="a"><use href="#a"/></g>'), manifest: manifest(), repo: 'validator' },
+  { name: 'a DOCTYPE with an entity', svg: `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "aaaa">]>${SVG}`, manifest: manifest(), repo: 'svg' },
+  { name: 'a bare DOCTYPE', svg: `<!DOCTYPE svg>${SVG}`, manifest: manifest(), repo: 'svg' },
+  { name: 'the word ENTITY in a comment', svg: add('<!-- <!ENTITY x "y"> -->'), manifest: manifest(), repo: 'svg' },
+  { name: 'a slot called constructor', svg: SVG.replaceAll('"body', '"constructor'), manifest: withManifest((m) => void (m.colors[0].slot = 'constructor')), repo: 'manifest' },
+  { name: 'a variant group called prototype', svg: SVG.replaceAll('"hat"', '"prototype"'), manifest: withManifest((m) => void (m.variants[0].group = 'prototype')), repo: 'manifest' },
+  { name: 'a right-to-left override in the author', svg: SVG, manifest: withManifest((m) => void (m.author = `${char(0x202e)}ossoR adA`)), repo: 'manifest' },
+  { name: 'a bidirectional isolate in a color label', svg: SVG, manifest: withManifest((m) => void (m.colors[0].label = `${char(0x2067)}Corpo`)), repo: 'manifest' },
+  { name: 'a bidirectional embedding in an option label', svg: SVG, manifest: withManifest((m) => void (m.variants[0].options[1].label = `${char(0x202a)}Berretto`)), repo: 'manifest' },
+  { name: 'a line break in the name', svg: SVG, manifest: withManifest((m) => void (m.name = 'Bl\nob')), repo: 'manifest' },
+  { name: 'a control character in the licence', svg: SVG, manifest: withManifest((m) => void (m.license = `CC-BY-4.0${char(0)}`)), repo: 'manifest' },
+  { name: 'a control character in a variant label', svg: SVG, manifest: withManifest((m) => void (m.variants[0].label = `Cap${char(0x1f)}pello`)), repo: 'manifest' },
+  { name: 'a name of 201 characters', svg: SVG, manifest: withManifest((m) => void (m.name = 'x'.repeat(201))), repo: 'manifest' },
+];
+
+/** Things the app's sanitizer drops from the text of an added character: one marker each. */
+export const DROPPED_BY_APP = [
+  { name: 'a comment', svg: add('<!-- hello -->'), marker: /<!--/ },
+  { name: 'a processing instruction', svg: add('<?xml-stylesheet href="x.css"?>'), marker: /<\?xml-stylesheet/ },
+  { name: 'a CDATA section', svg: add('<desc><![CDATA[a < b]]></desc>'), marker: /CDATA/ },
+];
+
+/**
+ * A character that is fine as two loose files (each well under the limit) but whose `.pkc.json`
+ * bundle, with the drawing written as a JSON string, is over the 80 KB the app reads.
+ */
+export function heavyBundleSvg() {
+  return add(`<desc>${'"'.repeat(46_000)}</desc>`);
+}

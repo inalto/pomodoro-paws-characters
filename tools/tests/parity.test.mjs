@@ -9,7 +9,7 @@
 // inside the app's working copy during development), ../pomodoro-paws (two clones side by side).
 // Without the app (in CI, for instance) the test is skipped, with a message that says so.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,10 +20,12 @@ import { ENGINE_CSS } from '../lib/engine-css.mjs';
 import { REPO_ROOT, expected } from '../lib/generate.mjs';
 import * as palette from '../lib/palette.mjs';
 import * as pkc from '../lib/pkc.mjs';
-import { APP_DOCTYPE_RE, APP_RESERVED_NAMES, BUNDLED_IDS, LIMITS, checkCharacterFolder, checkRepoManifest, checkRepoSvg, listCharacterFolders } from '../lib/repo-rules.mjs';
-import { escapeXml, serialize } from '../lib/xml.mjs';
-import { CASES, SVG, manifest as goodManifest } from './fixtures.mjs';
+import { APP_DOCTYPE_RE, APP_RESERVED_NAMES, BUNDLED_IDS, LIMITS, checkCharacterFolder, checkId, checkRepoManifest, checkRepoSvg, listCharacterFolders } from '../lib/repo-rules.mjs';
+import { escapeXml, parseXml, serialize } from '../lib/xml.mjs';
+import { CASES, DROPPED_BY_APP, IMPORT_CASES, SVG, add, heavyBundleSvg, manifest as goodManifest, useBomb } from './fixtures.mjs';
+import { characterDir } from './helpers.mjs';
 
+const useBombBody = useBomb;
 const VALIDATOR = path.join('src', 'characters', 'validate.ts');
 
 function findApp() {
@@ -55,6 +57,13 @@ async function loadApp() {
   }
 
   const out = mkdtempSync(path.join(os.tmpdir(), 'pkc-parity-'));
+  // The transpiled files may import packages (the app's own "vue", for one): let them find the
+  // app's node_modules, through a link that is removed with the folder.
+  try {
+    symlinkSync(path.join(app, 'node_modules'), path.join(out, 'node_modules'), 'junction');
+  } catch {
+    // Without the link only the files that import no package can be loaded.
+  }
   const src = path.join(app, 'src');
   const done = new Map();
   /** Transpiles one source file and everything it imports; returns the path of the output. */
@@ -69,7 +78,17 @@ async function loadApp() {
       .outputText // The app lists its own characters with Vite's import.meta.glob, which Node does not have:
       // here that list is empty (the ids are compared separately, from the folders).
       .replace(/import\.meta\.glob\(/g, '((..._) => ({}))(');
-    const linked = js.replace(/(\bfrom\s+|\bimport\s*\(\s*)(['"])([^'"]+)\2/g, (whole, keyword, quote, specifier) => {
+    const linked = js.replace(/(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])([^'"]+)\2/g, (whole, keyword, quote, specifier) => {
+      // Vite's "?raw": the text of the file, as the default export.
+      if (specifier.startsWith('.') && specifier.endsWith('?raw')) {
+        const raw = path.resolve(path.dirname(file), specifier.slice(0, -'?raw'.length));
+        const copy = path.join(out, 'raw', `${path.relative(src, raw).split(path.sep).join('__')}.mjs`);
+        mkdirSync(path.dirname(copy), { recursive: true });
+        writeFileSync(copy, `export default ${JSON.stringify(readFileSync(raw, 'utf8'))};\n`, 'utf8');
+        let relative = path.relative(path.dirname(target), copy).split(path.sep).join('/');
+        if (!relative.startsWith('.')) relative = `./${relative}`;
+        return `${keyword}${quote}${relative}${quote}`;
+      }
       let base = null;
       if (specifier.startsWith('.')) base = path.resolve(path.dirname(file), specifier);
       else if (specifier.startsWith('@/')) base = path.join(src, specifier.slice(2));
@@ -102,7 +121,15 @@ async function loadApp() {
     validate: await import(pathToFileURL(validatePath).href),
     engine: await import(pathToFileURL(enginePath).href),
     palette: await import(pathToFileURL(palettePath).href),
-    cleanup: () => rmSync(out, { recursive: true, force: true }),
+    cleanup: () => {
+      // Take the link out first: removing the folder must never reach into the app's node_modules.
+      try {
+        unlinkSync(path.join(out, 'node_modules'));
+      } catch {
+        // There was no link.
+      }
+      rmSync(out, { recursive: true, force: true });
+    },
   };
 }
 
@@ -160,6 +187,42 @@ describe('parity with the app', { skip }, () => {
     }
   });
 
+  test('the drawn-element count is the app\'s, number for number', () => {
+    const bodies = [
+      '<rect/><rect/>',
+      '<g id="a"><rect/></g><use href="#a"/>',
+      '<g id="a"><rect/></g><use xlink:href="#a"/><use href="#a"/>',
+      '<g id="a"><rect/></g><g id="b"><use href="#a"/><use href="#a"/></g><use href="#b"/>',
+      '<clipPath id="c"><rect/><rect/></clipPath><rect clip-path="url(#c)"/><rect style="mask:url( #c )"/>',
+      '<linearGradient id="g"><stop/></linearGradient><rect fill="url(#g)"/>',
+      '<g id="a"><use href="#a"/></g>',
+      '<g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g>',
+      '<clipPath id="c"><rect clip-path="url(#c)"/></clipPath>',
+      '<use href="#missing"/><use href="https://example.com/x#a"/><use href=" #a"/><g id="a"/>',
+      `${'<g>'.repeat(300)}${'</g>'.repeat(300)}`,
+      `${'<g>'.repeat(256)}${'</g>'.repeat(256)}`,
+      useBombBody(7, 10),
+      useBombBody(3, 10),
+    ];
+    for (const body of bodies) {
+      const text = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${body}</svg>`;
+      const theirs = loaded.validate.drawnElementCount(loaded.engine.parseSvg(text));
+      const ours = pkc.drawnElementCount(pkc.parseSvg(text));
+      assert.ok(Object.is(ours, theirs), `${body.slice(0, 60)}: ${ours} vs ${theirs}`);
+    }
+  });
+
+  test('the app\'s sanitizer drops comments, processing instructions and CDATA, and this side sees them', () => {
+    for (const item of DROPPED_BY_APP) {
+      const cleaned = loaded.transfer?.sanitizeCharacterSvg(item.svg);
+      assert.equal(typeof cleaned, 'string', item.name);
+      assert.doesNotMatch(cleaned, item.marker, item.name);
+      assert.match(item.svg, item.marker, item.name);
+      const parsed = parseXml(item.svg);
+      assert.ok(parsed.comments + parsed.processingInstructions.length + parsed.cdataSections === 1, item.name);
+    }
+  });
+
   test('the app\'s sanitizer leaves every character here untouched', () => {
     for (const item of corpus().filter((c) => c.name.startsWith('characters/'))) {
       const untouched = loaded.engine.parseSvg(item.svg);
@@ -170,6 +233,7 @@ describe('parity with the app', { skip }, () => {
 
   test('the format constants are the same', () => {
     const { engine } = loaded;
+    assert.equal(pkc.PKC_MAX_DRAWN_ELEMENTS, engine.PKC_MAX_DRAWN_ELEMENTS);
     assert.equal(pkc.PKC_VERSION, engine.PKC_VERSION);
     assert.equal(pkc.PKC_VIEWBOX, engine.PKC_VIEWBOX);
     assert.equal(pkc.PKC_MAX_BYTES, engine.PKC_MAX_BYTES);
@@ -298,5 +362,66 @@ describe('parity with the app\'s import', { skip: noImport }, () => {
       assert.ok(ours.length > 0, `${item.name}: the app refuses it, this repository does not`);
     }
     assert.equal(APP_DOCTYPE_RE.source, '<!\\s*(DOCTYPE|ENTITY)');
+  });
+
+  /** Everything this repository says about a character, as one list. */
+  const ours = (item) => {
+    const id = typeof item.manifest?.id === 'string' ? item.manifest.id : 'blob';
+    return {
+      validator: pkc.validateCharacter(item.svg, item.manifest),
+      manifest: checkRepoManifest(item.manifest, id),
+      svg: checkRepoSvg(item.svg),
+    };
+  };
+
+  test('every rule the app\'s import adds is a rule here, each one exercised by a fixture', () => {
+    for (const item of IMPORT_CASES) {
+      const theirs = loaded.transfer.checkCharacter(item.svg, item.manifest);
+      assert.equal(theirs.ok, false, `${item.name}: the app accepts it`);
+      const found = ours(item);
+      assert.ok(found[item.repo].length > 0, `${item.name}: the app refuses it, this repository's ${item.repo} rules do not`);
+    }
+  });
+
+  test('nothing the app refuses gets through here, on every fixture and every character', () => {
+    for (const item of [...corpus(), ...IMPORT_CASES.map((c) => ({ name: c.name, svg: c.svg, manifest: c.manifest }))]) {
+      if (typeof item.svg !== 'string' || item.manifest === null) continue;
+      const theirs = loaded.transfer.checkCharacter(item.svg, item.manifest);
+      if (theirs.ok) continue;
+      const all = Object.values(ours(item)).flat();
+      assert.ok(all.length > 0, `${item.name}: the app refuses it (${theirs.errors[0]}), this repository does not`);
+    }
+  });
+
+  test('the plain direction marks are allowed by the app (and this repository is stricter)', () => {
+    const rlm = String.fromCodePoint(0x200f);
+    const item = { svg: SVG, manifest: { ...goodManifest(), author: `Ada${rlm}` } };
+    assert.equal(loaded.transfer.checkCharacter(item.svg, item.manifest).ok, true);
+    assert.ok(checkRepoManifest(item.manifest, 'blob').some((p) => /invisible/.test(p)));
+  });
+
+  test('a bundle over 80 KB is refused by the app and here, while the two loose files are not', () => {
+    const svg = heavyBundleSvg();
+    const m = goodManifest();
+    assert.ok(Buffer.byteLength(svg) < pkc.PKC_MAX_BYTES);
+    const bundle = makeBundle(m, svg);
+    assert.ok(Buffer.byteLength(bundle) > LIMITS.bundleBytes);
+    const theirs = loaded.transfer.readCharacterFiles([file('blob.pkc.json', bundle)]);
+    assert.equal(theirs.ok, false);
+    assert.equal(theirs.errors.length, 1);
+    assert.match(theirs.errors[0], /80/);
+    // The loose pair is under the limit for the app (this repository still refuses the bundle).
+    assert.equal(loaded.transfer.readCharacterFiles([file('character.svg', svg), file('manifest.json', JSON.stringify(m))]).ok, true);
+    const check = checkCharacterFolder(characterDir({ svg }));
+    assert.match(check.errors.join('\n'), /bundle: blob\.pkc\.json would be \d+ bytes, the limit is 81920/);
+  });
+
+  test('the app strips what this repository refuses or tolerates, never the other way round', () => {
+    // CDATA and processing instructions are refused here (they would be dropped); a comment is allowed.
+    assert.ok(checkRepoSvg(add('<desc><![CDATA[x]]></desc>')).some((p) => /CDATA/.test(p)));
+    assert.ok(checkRepoSvg(add('<?pi x?>')).some((p) => /processing instructions/.test(p)));
+    assert.deepEqual(checkRepoSvg(add('<!-- fine -->')), []);
+    const cleaned = loaded.transfer.sanitizeCharacterSvg(add('<!-- fine -->'));
+    assert.doesNotMatch(cleaned, /fine/);
   });
 });

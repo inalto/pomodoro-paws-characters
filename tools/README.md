@@ -59,24 +59,42 @@ A character goes through two layers of checks:
 `lib/pkc.mjs` and `lib/palette.mjs` are **ports**: the app's TypeScript, rewritten for Node
 without a DOM. The source of truth is the app:
 
-- `src/characters/validate.ts`: `validateCharacter`
+- `src/characters/validate.ts`: `validateCharacter`, with `drawnElementCount` (at most 2000
+  drawn elements, every `<use>` copy and every redrawn clip or mask counted, a reference that
+  leads back to itself or more than 256 levels of nesting refused)
 - `src/characters/engine.ts`: `sanitizeSvg`, `isUnsafeAttribute`, `isAllowedElement`, the
-  constants (`PKC_ALLOWED_ELEMENTS`, `PKC_ALLOWED_FUNCTIONS`, `PKC_MAX_BYTES`, …)
+  constants (`PKC_ALLOWED_ELEMENTS`, `PKC_ALLOWED_FUNCTIONS`, `PKC_MAX_BYTES`,
+  `PKC_MAX_DRAWN_ELEMENTS`, …)
 - `src/characters/palette.ts`: slots, derived shades, `NAME_RE`
 - `src/characters/engine.ts`, `ENGINE_CSS`: ported to `lib/engine-css.mjs` for `play`
 - `src/characters/transfer.ts`: the import behind *Personalizza → Aggiungi personaggio*. It is
-  not ported. The few things it refuses on top of the validator are rules of
-  `lib/repo-rules.mjs` (the names `constructor` and `prototype`, the words `<!DOCTYPE` and
-  `<!ENTITY` anywhere in the text), and the limits here are within its limits
+  not ported. What it refuses on top of the validator is a rule of `lib/repo-rules.mjs`, and
+  every limit here is within its own:
+  - the names `constructor` and `prototype` (and `__proto__`, which the name rule already
+    excludes) as id, slot, group or option;
+  - the words `<!DOCTYPE` and `<!ENTITY` anywhere in the text, comments included;
+  - control characters (line breaks too) and the bidirectional embeddings, overrides and
+    isolates (U+202A–U+202E, U+2066–U+2069) in the name, the author, the licence and every
+    label; here the invisible characters are refused as well, and the texts stop at 60
+    characters (the app's limit is 200, the id's 64 against 32 here);
+  - 80 KB for the `.pkc.json` bundle, which the app applies to the two loose files together
+    too; here the `character.svg` alone is held to the app's 60 KB, so a drawing full of
+    quotes (each one doubled in JSON) can still make a bundle that is too big;
+  - the app drops comments, processing instructions and CDATA sections from the drawing it
+    stores. Here processing instructions and CDATA are an error, as is anything else the
+    sanitizer would strip; comments are allowed, because they are free documentation
 
 A port can drift, so `tests/parity.test.mjs` compares the two whenever the app's repository is
 on the same machine. It transpiles the app's sources to a temporary folder (with the app's own
 `typescript`, and with the app's own `jsdom` as the DOM), then runs both sides on every
-character of this repository and on every fixture of the tests (about 170 good and bad
-characters), and requires:
+character of this repository and on every fixture of the tests (about 190 good and bad
+characters, among them one for every rule that limits what is drawn), and requires:
 
 - the same list of problems from the two validators, word for word;
-- the same tree out of the two sanitizers;
+- the same drawn-element count, number for number, including `Infinity` for a reference that
+  leads back to itself and `NaN` for nesting that is too deep;
+- the same tree out of the two sanitizers, and the same removal of comments, processing
+  instructions and CDATA sections (the text the app stores has none of them);
 - the same constants, the same verdict on a table of attribute values, the same derived
   colours;
 - the same stylesheet in `lib/engine-css.mjs` and in the engine;
@@ -84,7 +102,10 @@ characters), and requires:
 - and, when the app has `src/characters/transfer.ts`: the app's own import accepts every
   bundle published here and the two loose files of every character, stores the drawing with
   nothing stripped, writes a bundle in the same form, and what it refuses on top of the
-  validator is refused here too. (The app lists its built-in characters with Vite's
+  validator (reserved names, `DOCTYPE` and `ENTITY`, control and bidirectional characters,
+  the 80 KB bundle, the ids of the ten built-in characters) is refused here too. Beyond that,
+  the test runs `checkCharacter` on every fixture and every character and fails if the app says
+  no where this repository says yes. (The app lists its built-in characters with Vite's
   `import.meta.glob`; for this test that list is empty.)
 
 It looks for the app in `$PKC_APP_REPO`, then in `..`, then in `../pomodoro-paws`, and the
@@ -154,7 +175,7 @@ what the engine does at run time: it shows the parts of the chosen state and sha
 colours as custom properties, eases the pupils towards the pointer inside each eye's range,
 and blinks every few seconds. The page loads nothing from the network, and text from the
 manifest is escaped wherever it goes. It exists so that a contributor can check movement
-without a build of the app that can add characters.
+without opening the app.
 
 It is a rehearsal, not the reference. The stylesheet is kept equal to the app's by the parity
 test; the script is written for the page, and the timing numbers the engine keeps private
@@ -175,7 +196,7 @@ in `README.md` and `README.it.md` are generated, committed, and checked:
 ## Tests
 
 ```
-tests/fixtures.mjs          one good character, and one bad one for every rule of the format
+tests/fixtures.mjs          one good character, one bad one for every rule of the format, and the cases the app's import adds
 tests/pkc.test.mjs          the format: every fixture gives the problem it should
 tests/sanitizer.test.mjs    what the sanitizer strips and what it leaves
 tests/repo-rules.test.mjs   every rule of the repository, on folders in the temp directory

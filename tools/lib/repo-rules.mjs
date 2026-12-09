@@ -165,6 +165,7 @@ export function checkRepoManifest(manifest, folder) {
   checkKeys(manifest, MANIFEST_KEYS, 'manifest', errors);
   checkText(manifest.name, 'manifest.name', errors);
   checkText(manifest.author, 'manifest.author', errors);
+  checkText(manifest.license, 'manifest.license', errors);
 
   if (Array.isArray(manifest.colors)) {
     if (manifest.colors.length === 0) {
@@ -226,6 +227,10 @@ export function checkRepoSvg(svgText) {
   if (parsed.processingInstructions.length > 0) {
     errors.push(`svg: processing instructions are not allowed (<?${parsed.processingInstructions[0]} …?>)`);
   }
+  if (parsed.cdataSections > 0) {
+    errors.push('svg: CDATA sections are not allowed (the app drops them: write the text out, escaping & and <)');
+  }
+  // Comments are fine: the app drops them too, but they carry nothing a reviewer must see run.
 
   const root = parseSvg(svgText);
   if (!root) return errors;

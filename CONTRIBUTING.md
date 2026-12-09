@@ -30,8 +30,8 @@ repository:
 - the authoring guide: [docs/guide/creating-characters.en.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creating-characters.en.md)
   (in Italian: [creare-personaggi.it.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creare-personaggi.it.md));
 - the format, PKC v1, with every attribute and every validation rule:
-  [docs/character-format.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md)
-  (in Italian only, for now; the authoring guide covers the same ground in English).
+  [docs/character-format.en.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.en.md)
+  (in Italian: [character-format.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md)).
 
 This page does not repeat them. It says what is asked of a character *in this repository*.
 
@@ -163,10 +163,12 @@ On top of what the format asks:
   and every option must exist in the drawing). Two or three groups make a character much more
   fun to customise.
 
-**Kind.** `kind` has two values because the app lists its characters in two groups, *Animali*
-and *Piante*. `"plant"` is for plants and fungi, anything that grows where it stands.
-`"animal"` is for everything else: animals, imaginary creatures, objects with a face. A
-mushroom is a `plant`, a ghost or a teapot is an `animal`.
+**Kind.** `kind` has two values. `"plant"` is for plants and fungi, anything that grows where
+it stands. `"animal"` is for everything else: animals, imaginary creatures, objects with a
+face. A mushroom is a `plant`, a ghost or a teapot is an `animal`. The drawing rules are the
+same for both, eyes included. In the app the kind is shown when somebody adds the character
+(*Tipo*) and splits the ten built-in characters into *Animali* and *Piante*; every added
+character, yours included, is listed under *Aggiunti* (Added) whatever its kind.
 
 **Language.** The format has one text for `name` and for each `label`, and the app shows it
 exactly as you write it, whatever language its interface is in. The ten built-in characters
@@ -188,6 +190,10 @@ Your SVG must be valid PKC v1: the same rules the app applies, checked by the sa
 - nothing that reaches outside the file: no event handlers, no external `href` or `url(...)`,
   no `data:` or `javascript:`, no `@import`, and in attributes only the CSS functions the
   format lists;
+- **at most 2000 drawn elements**, counting every copy a `<use>` makes (copies of copies
+  included) and a `clipPath` or `mask` again for every element that uses it; no reference that
+  leads back to itself, and no more than 256 levels of elements inside one another. A
+  character of this kind draws well under 200;
 - **at least one eye that tracks**: a `data-pk-eye` with a `data-pk-pupil` inside. Plants too;
 - every colour slot of the manifest is used in the drawing, and every element tied to a slot
   also has a plain colour of its own, so the file looks right when opened alone;
@@ -199,10 +205,12 @@ And the rules of this repository:
 - **What is reviewed is what runs.** The app cleans every character before showing it. Here a
   file must pass through that cleaner *unchanged*: if it would strip anything, the file is
   rejected, so nobody has to wonder what a character looks like after cleaning.
-- No `<!DOCTYPE>` and no processing instructions (`<?xml-stylesheet …?>` and the like). The
-  XML declaration `<?xml version="1.0"?>` is fine. The words `<!DOCTYPE` and `<!ENTITY` must
-  not appear anywhere in the file, not even inside a comment: the app looks for them in the
-  raw text and refuses the file.
+- No `<!DOCTYPE>`, no processing instructions (`<?xml-stylesheet …?>` and the like) and no
+  CDATA sections (`<![CDATA[…]]>`): the app drops them. The XML declaration
+  `<?xml version="1.0"?>` is fine, and so are comments: the app drops those too, so they never
+  reach a user, but they are welcome in the file you review. The words `<!DOCTYPE` and
+  `<!ENTITY` must not appear anywhere in the file, not even inside a comment: the app looks
+  for them in the raw text and refuses the file.
 - **Every timer state looks different from idle.** `focus`, `break` and `done` each need at
   least one element tagged with `data-pk-state` that appears, or goes away, in that state: a
   prop, an expression, a pose. (The app only asks this of its own built-in characters.)
@@ -271,16 +279,21 @@ needs nothing but this repository.
    background. The page uses the app engine's own stylesheet and the same rules as the app.
    The `play/` folder is ignored by Git: do not commit it.
 2. **In the app.** Open Pomodoro Paws, go to **Personalizza** (the app's interface is in
-   Italian) and press **Aggiungi personaggio**. Choose `bundles/my-character.pkc.json`, or the
-   two loose files `character.svg` and `manifest.json` together. The character joins the
-   others: under **Anteprima**, the switch **Cosa sta facendo** shows it *In attesa* (idle),
-   *Al lavoro* (focus), *In pausa* (break) and *Festeggia* (done). Then let it go through a
-   whole Pomodoro.
+   Italian) and press **Aggiungi personaggio** (Add character). Choose
+   `bundles/my-character.pkc.json`, or the two loose files `character.svg` and `manifest.json`
+   together. The app checks the character and shows it with its name, kind, author and
+   licence: press **Aggiungi**. It joins the group **Aggiunti**, where you pick it. Under
+   **Anteprima**, the switch **Cosa sta facendo** shows it *In attesa* (idle), *Al lavoro*
+   (focus), *In pausa* (break) and *Festeggia* (done). Then let it go through a whole
+   Pomodoro. If the app refuses it, it lists the problems, the same lines as
+   `npm run validate`, and saves nothing. Adding the same id again offers **Sostituisci**
+   (Replace), so you can keep drawing and re-adding. The app keeps at most 24 added
+   characters; a small **×** on a card removes one.
 
-The app is the reference, so do the second whenever you can. **If your version of the app has
-no *Aggiungi personaggio* button, it cannot add characters yet**: `npm run play` is then
-enough for a pull request. Say so in the pull request, and a maintainer will try the
-character in the app.
+The app is the reference, so do the second whenever you can, and say in the pull request that
+you did. The check works the other way round too: **Esporta personaggio** (Export character),
+in the same page, saves the character you are looking at as a `.pkc.json` file, with your
+colours and shapes as its defaults if you ask for them.
 
 ## Open the pull request
 

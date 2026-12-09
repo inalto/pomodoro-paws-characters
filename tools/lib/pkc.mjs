@@ -19,6 +19,12 @@ import { NAME_RE, baseSlot, isDerivedName, isHexColor } from './palette.mjs';
 export const PKC_VERSION = 1;
 export const PKC_VIEWBOX = '0 0 200 200';
 export const PKC_MAX_BYTES = 60 * 1024;
+/**
+ * At most this many elements drawn, counting every copy a `<use>` makes (copies of copies too) and
+ * every clip or mask a `clip-path` / `mask` reference draws. A few kilobytes of nested `<use>`
+ * could otherwise ask for millions of shapes and freeze the page on every load.
+ */
+export const PKC_MAX_DRAWN_ELEMENTS = 2000;
 export const PKC_STATES = ['idle', 'focus', 'break', 'done'];
 export const PKC_ANIMS = ['breathe', 'sway', 'bob', 'wag', 'float', 'wiggle'];
 export const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -223,6 +229,66 @@ export function byteLength(text) {
   return new TextEncoder().encode(text).length;
 }
 
+/** Elements whose content is drawn again for every `clip-path` / `mask` reference to them. */
+const REDRAWN_BY_REFERENCE = new Set(['clipPath', 'mask']);
+/** Deeper than this (elements inside elements, references included) is not a drawing. */
+export const MAX_DEPTH = 256;
+
+/** `attr.localName` of the DOM: the part of the name after the prefix. */
+function localAttributeName(name) {
+  const colon = name.indexOf(':');
+  return colon === -1 ? name : name.slice(colon + 1);
+}
+
+/**
+ * How many elements the browser draws for this SVG: every element once, plus a full copy of what
+ * each `<use>` points at (copies of copies included) and of each clip or mask referenced through
+ * `url(#…)`. `Infinity` when a reference leads back to itself, `NaN` when the nesting is deeper
+ * than any drawing needs (more than 256 levels).
+ * @returns {number}
+ */
+export function drawnElementCount(root) {
+  const byId = new Map();
+  for (const el of [root, ...descendants(root)]) {
+    const id = getAttribute(el, 'id');
+    if (id && !byId.has(id)) byId.set(id, el);
+  }
+  const targets = (el) => {
+    const found = [];
+    for (const attr of el.attributes) {
+      if (localAttributeName(attr.name) === 'href') {
+        const target = el.localName === 'use' && attr.value.trim().startsWith('#') ? byId.get(attr.value.trim().slice(1)) : undefined;
+        if (target) found.push(target);
+        continue;
+      }
+      for (const match of attr.value.matchAll(/url\(\s*['"]?#([^)'"\s]+)/g)) {
+        const target = byId.get(match[1]);
+        if (target && REDRAWN_BY_REFERENCE.has(target.localName)) found.push(target);
+      }
+    }
+    return found;
+  };
+  const known = new Map();
+  const open = new Set();
+  const count = (el, depth) => {
+    const cached = known.get(el);
+    if (cached !== undefined) return cached;
+    if (open.has(el)) return Infinity;
+    if (depth > MAX_DEPTH) return NaN;
+    open.add(el);
+    let n = 1;
+    for (const next of [...targets(el), ...el.children]) {
+      n += count(next, depth + 1);
+      // Past the limit (or broken) is all the caller needs to know.
+      if (!(n <= PKC_MAX_DRAWN_ELEMENTS)) break;
+    }
+    open.delete(el);
+    known.set(el, n);
+    return n;
+  };
+  return count(root, 0);
+}
+
 /**
  * @returns {{ kind: string | null, slots: Set<string>, groups: Map<string, { options: Set<string>, fallback: string | null }> }}
  */
@@ -359,6 +425,16 @@ export function validateCharacter(svgText, manifest) {
         errors.push(`svg: attribute ${attr.name} on ${describe(el)} is not allowed (event handler or external reference)`);
       }
     }
+  }
+
+  // Size once drawn: nested <use> and shared clips or masks multiply what a small file asks for.
+  const drawnCount = drawnElementCount(root);
+  if (Number.isNaN(drawnCount)) {
+    errors.push(`svg: elements are nested more than ${MAX_DEPTH} levels deep`);
+  } else if (drawnCount === Infinity) {
+    errors.push('svg: a <use>, clip-path or mask reference leads back to itself');
+  } else if (drawnCount > PKC_MAX_DRAWN_ELEMENTS) {
+    errors.push(`svg: draws more than ${PKC_MAX_DRAWN_ELEMENTS} elements once every <use> copy and clip-path/mask reference is counted`);
   }
 
   // Colors

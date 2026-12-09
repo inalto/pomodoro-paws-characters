@@ -22,6 +22,8 @@ import { SaxesParser } from 'saxes';
  * @property {XmlElement} root
  * @property {boolean} hasDoctype
  * @property {string[]} processingInstructions targets of every `<?target …?>` (the XML declaration is not one)
+ * @property {number} comments how many `<!-- … -->` comments the document holds
+ * @property {number} cdataSections how many `<![CDATA[ … ]]>` sections the document holds
  */
 
 /**
@@ -38,6 +40,8 @@ export function parseXml(text) {
   let hasDoctype = false;
   /** @type {string[]} */
   const processingInstructions = [];
+  let comments = 0;
+  let cdataSections = 0;
 
   parser.on('error', (error) => {
     throw error;
@@ -47,6 +51,9 @@ export function parseXml(text) {
   });
   parser.on('processinginstruction', (pi) => {
     processingInstructions.push(pi.target);
+  });
+  parser.on('comment', () => {
+    comments += 1;
   });
   parser.on('opentag', (tag) => {
     /** @type {XmlElement} */
@@ -70,11 +77,15 @@ export function parseXml(text) {
     if (current) current.text += chunk;
   };
   parser.on('text', onText);
-  parser.on('cdata', onText);
+  // saxes reports a whole CDATA section in one event.
+  parser.on('cdata', (chunk) => {
+    cdataSections += 1;
+    onText(chunk);
+  });
 
   parser.write(text).close();
   if (!root) throw new Error('document has no root element');
-  return { root, hasDoctype, processingInstructions };
+  return { root, hasDoctype, processingInstructions, comments, cdataSections };
 }
 
 /** `el.getAttribute(name)`: the value, or `null` when the attribute is absent. */
