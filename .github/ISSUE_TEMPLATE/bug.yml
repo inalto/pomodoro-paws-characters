@@ -1,0 +1,47 @@
+name: Bug / Problema
+description: A character that looks wrong, or a tool that misbehaves. / Un personaggio che si vede male, o uno strumento che non funziona.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **EN** For problems with the app itself (the timer, the import dialog), please use the app's repository: https://github.com/inalto/pomodoro-paws/issues
+        **IT** Per i problemi dell'app (il timer, la finestra di importazione) usa il repository dell'app: https://github.com/inalto/pomodoro-paws/issues
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the problem? / Dov'è il problema?
+      options:
+        - "A character / Un personaggio"
+        - "The tools: validate, build, check, new / Gli strumenti: validate, build, check, new"
+        - "The documents / I documenti"
+        - "Something else / Altro"
+    validations:
+      required: true
+  - type: input
+    id: character
+    attributes:
+      label: Character id / Id del personaggio
+      description: If it is about a character. / Se riguarda un personaggio.
+      placeholder: hedgehog
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect? / Che cosa succede, e che cosa ti aspettavi?
+      description: |
+        For a character: which state, which variant, which colours, at which size. A screenshot helps.
+        Per un personaggio: in quale stato, con quale variante, con quali colori, a quale dimensione. Uno screenshot aiuta.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output / Comando e risultato
+      description: "For the tools, the command you ran and what it printed. / Per gli strumenti, il comando lanciato e ciò che ha stampato."
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / Versioni
+      description: The version of the app, or of Node.js (node --version) and your operating system. / La versione dell'app, oppure di Node.js (node --version) e il tuo sistema operativo.

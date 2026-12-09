@@ -1,0 +1,65 @@
+name: Validate
+
+# Runs on pull requests (also from forks) and on main.
+#
+# Security model: "pull_request", never "pull_request_target". The job gets a read-only token
+# and no secrets, so code coming from a fork has nothing to steal and nothing to write to.
+# The checks only read the files of a character as text: nothing in characters/ is executed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Characters (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version the tools support, and the current LTS.
+        node: ['20', 'lts/*']
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # On a pull request HEAD is the merge commit: its first parent is the base branch.
+          fetch-depth: 2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+
+      - name: Install the tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test the tools
+        run: npm test
+
+      - name: Validate every character
+        run: npm run validate
+
+      - name: Check that bundles, previews and galleries are up to date
+        run: npm run check
+
+      # For reviewers: a character submission should touch only its own files and the
+      # generated ones. Only a number is printed, never a file name from the pull request.
+      - name: Note changes outside the character files
+        if: github.event_name == 'pull_request'
+        run: |
+          expected='^(characters/[a-z][a-z0-9-]*/(character\.svg|manifest\.json)|bundles/[a-z][a-z0-9-]*\.pkc\.json|bundles/index\.json|previews/[a-z][a-z0-9-]*(\.sheet)?\.svg|README(\.it)?\.md)$'
+          outside=$(git diff --name-only -z HEAD^1 HEAD | grep -zcvE "$expected" || true)
+          if [ "${outside:-0}" -gt 0 ]; then
+            echo "::warning::This pull request changes ${outside} file(s) besides character files and generated files. Review those changes as code."
+          fi

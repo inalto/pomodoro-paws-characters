@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem with the app / Un problema con l'app
+    url: https://github.com/inalto/pomodoro-paws/issues
+    about: The timer, the import of characters, anything that is not in this repository. / Il timer, l'importazione dei personaggi, tutto ciò che non sta in questo repository.
+  - name: How to draw a character / Come si disegna un personaggio
+    url: https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creating-characters.en.md
+    about: The authoring guide (in italiano - docs/guide/creare-personaggi.it.md).

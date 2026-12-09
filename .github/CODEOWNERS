@@ -1,0 +1,15 @@
+# Who reviews what. Placeholder: "@inalto" stands for the maintainers of the project.
+# GitHub accepts a user or an organisation team here (for example @inalto/characters):
+# replace the lines below with the real team once it exists.
+
+# Characters and the files generated from them.
+*                   @inalto
+
+# Code that runs in CI and the rules themselves: always reviewed by a maintainer.
+/tools/             @inalto
+/.github/           @inalto
+/package.json       @inalto
+/package-lock.json  @inalto
+/CONTRIBUTING.md    @inalto
+/CONTRIBUTING.it.md @inalto
+/LICENSE*           @inalto

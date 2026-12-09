@@ -1,0 +1,44 @@
+name: Character request / Richiesta di personaggio
+description: Suggest a companion you would like to see. / Proponi un compagno che ti piacerebbe vedere.
+title: "Character request: "
+labels: ["character request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **EN** A request is an idea, not an order: characters are drawn by volunteers. If you can draw it yourself, even better: see CONTRIBUTING.md.
+        **IT** Una richiesta è un'idea, non un ordine: i personaggi sono disegnati da volontari. Se sai disegnarlo tu, ancora meglio: leggi CONTRIBUTING.it.md.
+  - type: input
+    id: what
+    attributes:
+      label: Which character? / Quale personaggio?
+      description: An animal, a plant, an object with a face… / Un animale, una pianta, un oggetto con una faccia…
+      placeholder: A sleepy owl / Un gufo assonnato
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is it like? / Com'è?
+      description: |
+        Personality, colours, what it does while you work, on a break, when a session ends. Words only, please: do not attach pictures of existing characters.
+        Carattere, colori, che cosa fa mentre lavori, in pausa, a fine sessione. Solo parole, per favore: non allegare immagini di personaggi esistenti.
+    validations:
+      required: true
+  - type: checkboxes
+    id: original
+    attributes:
+      label: Originality / Originalità
+      options:
+        - label: This is not a character from a film, a game, a brand or a book, and not a real person. / Non è un personaggio di un film, di un gioco, di un marchio o di un libro, e non è una persona reale.
+          required: true
+  - type: dropdown
+    id: draw
+    attributes:
+      label: Would you like to draw it? / Vorresti disegnarlo tu?
+      options:
+        - "No, I am only suggesting / No, lo propongo soltanto"
+        - "Yes, with some help / Sì, con un po' di aiuto"
+        - "Yes / Sì"
+    validations:
+      required: true
