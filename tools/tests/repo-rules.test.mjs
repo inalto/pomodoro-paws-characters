@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
-import { BUNDLED_IDS, LIMITS, checkCharacterFolder, checkId, checkRepoManifest, checkRepoSvg, listCharacterFolders } from '../lib/repo-rules.mjs';
+import { BUNDLED_IDS, LIMITS, TEMPLATE_AUTHOR, checkCharacterFolder, checkId, checkRepoManifest, checkRepoSvg, listCharacterFolders } from '../lib/repo-rules.mjs';
 import { SVG, add, edited, manifest, swap } from './fixtures.mjs';
 import { characterDir, tempDir } from './helpers.mjs';
 
@@ -87,7 +87,26 @@ describe('ids', () => {
     assert.match(problems({ id: 'cat' }), /"cat" is taken by a character that ships with the app/);
   });
   test('rejects reserved names', () => {
-    for (const id of ['template', 'index', 'con', 'nul', 'aux', 'prn', 'com1', 'lpt9']) assert.match(checkId(id).join('\n'), /is reserved/, id);
+    for (const id of ['template', 'index', 'con', 'nul', 'aux', 'prn', 'com1', 'lpt9', 'constructor', 'prototype']) assert.match(checkId(id).join('\n'), /is reserved/, id);
+  });
+});
+
+// The app's import ("Aggiungi personaggio") refuses these on top of the validator: a character
+// that passes here must not be turned away there. The parity test checks both against the app.
+describe('what the app\'s import refuses', () => {
+  test('a slot, a group or an option called constructor or prototype', () => {
+    const slot = edited((m) => void (m.colors[0].slot = 'constructor'));
+    assert.match(checkRepoManifest(slot, 'blob').join('\n'), /manifest\.colors\[0\]\.slot: "constructor" is a reserved name \(the app refuses it\)/);
+    const group = edited((m) => void (m.variants[0].group = 'prototype'));
+    assert.match(checkRepoManifest(group, 'blob').join('\n'), /manifest\.variants\[0\]\.group: "prototype" is a reserved name/);
+    const option = edited((m) => void (m.variants[0].options[1].id = 'constructor'));
+    assert.match(checkRepoManifest(option, 'blob').join('\n'), /manifest\.variants\[0\]\.options\[1\]\.id: "constructor" is a reserved name/);
+    assert.deepEqual(checkRepoManifest(manifest(), 'blob'), []);
+  });
+  test('the words <!DOCTYPE or <!ENTITY anywhere in the text, a comment included', () => {
+    assert.match(checkRepoSvg(SVG.replace('>', '><!-- no <!DOCTYPE here -->')).join('\n'), /svg: the text "<!DOCTYPE" or "<!ENTITY" appears in the file, also inside a comment/);
+    assert.match(checkRepoSvg(SVG.replace('>', '><!-- <! entity x -->')).join('\n'), /also inside a comment/);
+    assert.deepEqual(checkRepoSvg(SVG.replace('>', '><!-- a doctype is not needed -->')), []);
   });
 });
 
@@ -224,9 +243,9 @@ describe('characters/', () => {
   });
 
   test('the starter may keep its own id', () => {
-    const dir = characterDir({ id: '_template', manifest: { ...manifest(), id: 'template' } });
+    const dir = characterDir({ id: '_template', manifest: { ...manifest(), id: 'template', author: TEMPLATE_AUTHOR } });
     assert.deepEqual(checkCharacterFolder(dir).errors, []);
-    const wrong = characterDir({ id: '_template', manifest: { ...manifest(), id: 'blob' } });
+    const wrong = characterDir({ id: '_template', manifest: { ...manifest(), id: 'blob', author: TEMPLATE_AUTHOR } });
     assert.match(checkCharacterFolder(wrong).errors.join('\n'), /manifest\.id: must be "template", the id of the starter/);
   });
 });

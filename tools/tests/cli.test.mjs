@@ -1,6 +1,7 @@
 // The commands, run as a contributor would run them, and what they print.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { annotation, printable } from '../lib/cli.mjs';
@@ -118,5 +119,18 @@ describe('npm run new', () => {
     const none = run('new.mjs');
     assert.equal(none.status, 1);
     assert.match(none.out, /Usage/);
+  });
+
+  // Reported: the command printed in the documents, with a placeholder as the author, created a
+  // character that failed "npm run validate" with these very words.
+  test('refuses a placeholder author in the words of the validator, without creating anything', () => {
+    for (const author of ['Your name', 'Il tuo nome']) {
+      const result = run('new.mjs', ['zz-test-placeholder', '--author', author]);
+      assert.equal(result.status, 1, result.out);
+      assert.match(result.out, /author: put the name you want to be credited with \(CC BY 4\.0 needs one; a nickname is fine\)/);
+      assert.equal(existsSync(path.join(REPO_ROOT, 'characters', 'zz-test-placeholder')), false);
+    }
+    assert.match(run('new.mjs', ['zz-test-placeholder', '--author', 'Ada Verdi', '--lang', 'fr']).out, /lang must be "it" or "en"/);
+    assert.equal(existsSync(path.join(REPO_ROOT, 'characters', 'zz-test-placeholder')), false);
   });
 });

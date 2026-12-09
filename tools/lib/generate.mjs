@@ -165,3 +165,36 @@ export function write(root, files, folder) {
   }
   return changed;
 }
+
+/**
+ * What "npm run check" reports. Validation comes first: the files of a character that is not
+ * valid are not "left over", they are waiting for the character to be fixed, so nothing is
+ * compared until every character is valid.
+ * @param {string} [root]
+ * @returns {{ ok: boolean, invalid: import('./repo-rules.mjs').CharacterCheck[], problems: string[], differences: string[], count: number, advice: string }}
+ */
+export function freshness(root = REPO_ROOT) {
+  const { bundles, previews, readmes, invalid, problems } = expected(root);
+  const count = bundles.size + previews.size + readmes.size;
+  if (invalid.length > 0 || problems.length > 0) {
+    const names = invalid.map((check) => check.folder);
+    const what = names.length === 0 ? 'characters/ is not in order' : `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} not valid`;
+    return {
+      ok: false,
+      invalid,
+      problems,
+      differences: [],
+      count,
+      advice: `${what}: fix the problems above, then run "npm run build" and commit the result. Generated files were not compared.`,
+    };
+  }
+  const differences = [...stale(root, bundles, 'bundles'), ...stale(root, previews, 'previews'), ...stale(root, readmes, null)];
+  return {
+    ok: differences.length === 0,
+    invalid,
+    problems,
+    differences,
+    count,
+    advice: differences.length === 0 ? '' : 'Generated files are not up to date. Run "npm run build" and commit the result.',
+  };
+}

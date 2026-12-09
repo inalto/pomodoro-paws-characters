@@ -15,6 +15,7 @@
     "preview": "node tools/preview.mjs",
     "build": "node tools/bundle.mjs && node tools/preview.mjs",
     "check": "node tools/check.mjs",
+    "play": "node tools/play.mjs",
     "new": "node tools/new.mjs",
     "test": "node --test"
   },

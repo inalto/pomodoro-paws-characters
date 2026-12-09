@@ -1,5 +1,5 @@
-// Bundles, the index, the galleries and the freshness check (lib/bundle-format.mjs, lib/generate.mjs),
-// and the scaffold behind "npm run new" (lib/scaffold.mjs).
+// Bundles, the index, the galleries and the freshness check (lib/bundle-format.mjs, lib/generate.mjs).
+// The scaffold behind "npm run new" and the report of "npm run check" are in scaffold.test.mjs.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,8 +8,6 @@ import { describe, test } from 'node:test';
 import { makeBundle, parseBundle } from '../lib/bundle-format.mjs';
 import { GALLERY_END, GALLERY_START, REPO_ROOT, expected, stale, withGallery, write } from '../lib/generate.mjs';
 import { validateCharacter } from '../lib/pkc.mjs';
-import { checkCharacterFolder } from '../lib/repo-rules.mjs';
-import { scaffold } from '../lib/scaffold.mjs';
 import { SVG, manifest } from './fixtures.mjs';
 import { characterDir, tempDir } from './helpers.mjs';
 
@@ -204,36 +202,5 @@ describe('the freshness check', () => {
     writeFileSync(path.join(root, 'previews', 'blob.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
     mkdirSync(path.join(root, 'previews', 'extra'));
     assert.deepEqual(staleAll(root), ['previews/blob.svg: out of date', 'previews/extra: not generated from any character (remove it)']);
-  });
-});
-
-describe('npm run new', () => {
-  test('creates a folder that passes every check once it has an author', () => {
-    const root = tempRepo();
-    const { dir, manifest: m } = scaffold(root, 'tiny-owl', { author: 'Ada Example' });
-    assert.equal(dir, path.join(root, 'characters', 'tiny-owl'));
-    assert.deepEqual([m.id, m.name, m.kind, m.author, m.license], ['tiny-owl', 'Tiny owl', 'animal', 'Ada Example', 'CC-BY-4.0']);
-    assert.deepEqual(checkCharacterFolder(dir).errors, []);
-  });
-
-  test('takes a name and a kind', () => {
-    const { manifest: m } = scaffold(tempRepo(), 'fern', { name: 'Felce', kind: 'plant', author: 'Ada' });
-    assert.deepEqual([m.name, m.kind], ['Felce', 'plant']);
-  });
-
-  test('never credits the author of the starter', () => {
-    const root = tempRepo();
-    const { dir, manifest: m } = scaffold(root, 'nobody');
-    assert.equal(m.author, '');
-    assert.match(checkCharacterFolder(dir).errors.join('\n'), /manifest\.author: required/);
-  });
-
-  test('refuses ids that are invalid, taken or already there', () => {
-    const root = tempRepo();
-    assert.throws(() => scaffold(root, 'Tiny Owl'), /must be lower-case/);
-    assert.throws(() => scaffold(root, 'cat'), /taken by a character that ships with the app/);
-    assert.throws(() => scaffold(root, 'template'), /reserved/);
-    assert.throws(() => scaffold(root, 'blob'), /characters\/blob already exists/);
-    assert.throws(() => scaffold(root, 'rock', { kind: 'mineral' }), /kind must be/);
   });
 });

@@ -78,8 +78,8 @@
         <g data-pk-blink="1">
           <ellipse cx="74" cy="116" rx="13" ry="14.5" fill="#fffdf8" stroke-width="3" stroke="#3c3020" data-pk-stroke="fur-ink"/>
           <g data-pk-pupil="1">
-            <circle cx="74" cy="116" r="9.5" fill="#33261f"/>
-            <circle cx="70.5" cy="112" r="3.5" fill="#ffffff"/>
+            <circle cx="74" cy="116" r="8.5" fill="#33261f"/>
+            <circle cx="70.5" cy="112" r="3.2" fill="#ffffff"/>
             <circle cx="78" cy="120" r="1.7" fill="#ffffff"/>
           </g>
         </g>
@@ -88,8 +88,8 @@
         <g data-pk-blink="1">
           <ellipse cx="126" cy="116" rx="13" ry="14.5" fill="#fffdf8" stroke-width="3" stroke="#3c3020" data-pk-stroke="fur-ink"/>
           <g data-pk-pupil="1">
-            <circle cx="126" cy="116" r="9.5" fill="#33261f"/>
-            <circle cx="122.5" cy="112" r="3.5" fill="#ffffff"/>
+            <circle cx="126" cy="116" r="8.5" fill="#33261f"/>
+            <circle cx="122.5" cy="112" r="3.2" fill="#ffffff"/>
             <circle cx="130" cy="120" r="1.7" fill="#ffffff"/>
           </g>
         </g>

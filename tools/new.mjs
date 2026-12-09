@@ -1,12 +1,19 @@
 #!/usr/bin/env node
-// npm run new -- <id> [--name "Name"] [--author "Your name"] [--kind animal|plant]
+// npm run new -- <id> --author "Ada Verdi" [--name "Name"] [--kind animal|plant] [--lang it|en]
 //
-// Copies characters/_template to characters/<id> and fills in the manifest.
+// Copies characters/_template to characters/<id> and fills in the manifest. Without --author the
+// name in "git config user.name" is used. The new folder passes "npm run validate" as it is.
 import { execFileSync } from 'node:child_process';
+import { printable } from './lib/cli.mjs';
 import { REPO_ROOT } from './lib/generate.mjs';
 import { scaffold } from './lib/scaffold.mjs';
 
-const USAGE = 'Usage: npm run new -- <id> [--name "Name"] [--author "Your name"] [--kind animal|plant]';
+const USAGE =
+  'Usage: npm run new -- <id> --author "Ada Verdi" [--name "Name"] [--kind animal|plant] [--lang it|en]\n' +
+  '  --author  the name you want to be credited with (default: git config user.name)\n' +
+  '  --name    the name shown in the app (default: the id, capitalised)\n' +
+  '  --kind    animal (default) or plant\n' +
+  '  --lang    language of the starter label: it (default, "Corpo") or en ("Body")';
 
 function fail(message) {
   console.error(message);
@@ -24,7 +31,7 @@ for (let i = 0; i < args.length; i += 1) {
     console.log(USAGE);
     process.exit(0);
   }
-  const match = /^--(name|author|kind)(?:=(.*))?$/s.exec(arg);
+  const match = /^--(name|author|kind|lang)(?:=(.*))?$/s.exec(arg);
   if (match) {
     const value = match[2] ?? args[(i += 1)];
     if (value === undefined) fail(`--${match[1]} needs a value.\n${USAGE}`);
@@ -53,7 +60,6 @@ try {
   fail(error instanceof Error ? error.message : String(error));
 }
 
-console.log(`Created characters/${id}/ (character.svg, manifest.json).`);
-if (!created.manifest.author) console.log('Put your name in "author" in manifest.json: CC BY 4.0 needs someone to credit.');
-else console.log(`You will be credited as "${created.manifest.author}" (change "author" in manifest.json if you prefer another name).`);
-console.log(`Next: draw in character.svg, then run "npm run validate -- ${id}" and "npm run build".`);
+console.log(`Created characters/${id}/ (character.svg, manifest.json). It passes "npm run validate -- ${id}" as it is.`);
+console.log(`You will be credited as "${printable(created.manifest.author)}" (change "author" in manifest.json if you prefer another name).`);
+console.log(`Next: draw in character.svg, then run "npm run validate -- ${id}", "npm run build" and "npm run play -- ${id}".`);

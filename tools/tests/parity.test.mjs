@@ -9,18 +9,20 @@
 // inside the app's working copy during development), ../pomodoro-paws (two clones side by side).
 // Without the app (in CI, for instance) the test is skipped, with a message that says so.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { REPO_ROOT } from '../lib/generate.mjs';
+import { makeBundle } from '../lib/bundle-format.mjs';
+import { ENGINE_CSS } from '../lib/engine-css.mjs';
+import { REPO_ROOT, expected } from '../lib/generate.mjs';
 import * as palette from '../lib/palette.mjs';
 import * as pkc from '../lib/pkc.mjs';
-import { checkCharacterFolder, listCharacterFolders } from '../lib/repo-rules.mjs';
+import { APP_DOCTYPE_RE, APP_RESERVED_NAMES, BUNDLED_IDS, LIMITS, checkCharacterFolder, checkRepoManifest, checkRepoSvg, listCharacterFolders } from '../lib/repo-rules.mjs';
 import { escapeXml, serialize } from '../lib/xml.mjs';
-import { CASES } from './fixtures.mjs';
+import { CASES, SVG, manifest as goodManifest } from './fixtures.mjs';
 
 const VALIDATOR = path.join('src', 'characters', 'validate.ts');
 
@@ -60,9 +62,13 @@ async function loadApp() {
     if (done.has(file)) return done.get(file);
     const target = path.join(out, `${path.relative(src, file).replace(/\.ts$/, '')}.mjs`);
     done.set(file, target);
-    const js = ts.transpileModule(readFileSync(file, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-    }).outputText;
+    const js = ts
+      .transpileModule(readFileSync(file, 'utf8'), {
+        compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+      })
+      .outputText // The app lists its own characters with Vite's import.meta.glob, which Node does not have:
+      // here that list is empty (the ids are compared separately, from the folders).
+      .replace(/import\.meta\.glob\(/g, '((..._) => ({}))(');
     const linked = js.replace(/(\bfrom\s+|\bimport\s*\(\s*)(['"])([^'"]+)\2/g, (whole, keyword, quote, specifier) => {
       let base = null;
       if (specifier.startsWith('.')) base = path.resolve(path.dirname(file), specifier);
@@ -83,9 +89,16 @@ async function loadApp() {
   const enginePath = transpile(path.join(src, 'characters', 'engine.ts'));
   const palettePath = transpile(path.join(src, 'characters', 'palette.ts'));
   // The app parses with the browser's DOMParser; in its own test-suite that is jsdom's.
-  globalThis.DOMParser = new JSDOM('').window.DOMParser;
+  const { window } = new JSDOM('');
+  globalThis.DOMParser = window.DOMParser;
+  globalThis.XMLSerializer = window.XMLSerializer;
+  // The import of a character ("Aggiungi personaggio"): newer than the validator, so optional here.
+  let transfer = null;
+  const transferSource = path.join(src, 'characters', 'transfer.ts');
+  if (existsSync(transferSource)) transfer = await import(pathToFileURL(transpile(transferSource)).href);
   return {
     app,
+    transfer,
     validate: await import(pathToFileURL(validatePath).href),
     engine: await import(pathToFileURL(enginePath).href),
     palette: await import(pathToFileURL(palettePath).href),
@@ -207,5 +220,83 @@ describe('parity with the app', { skip }, () => {
       assert.deepEqual(pkc.parseEyeRange(value), loaded.engine.parseEyeRange(value), String(value));
       assert.deepEqual(pkc.parseOrigin(value), loaded.engine.parseOrigin(value), String(value));
     }
+  });
+
+  test('the stylesheet of "npm run play" is the engine\'s own', () => {
+    assert.equal(ENGINE_CSS, loaded.engine.ENGINE_CSS);
+  });
+
+  test('the ids of the characters that ship with the app are the ones refused here', () => {
+    const folders = readdirSync(path.join(loaded.app, 'src', 'characters'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_') && existsSync(path.join(loaded.app, 'src', 'characters', entry.name, 'manifest.json')))
+      .map((entry) => entry.name);
+    assert.deepEqual([...BUNDLED_IDS].sort(), folders.sort());
+  });
+});
+
+// The app's import ("Personalizza → Aggiungi personaggio", src/characters/transfer.ts) has a few
+// rules of its own on top of the validator. A character published here must get through it.
+const noImport = skip || (loaded.transfer ? false : 'this version of the app has no src/characters/transfer.ts: its import was NOT checked');
+if (!skip && noImport) console.log(`\nPARITY, IMPORT SKIPPED: ${noImport}\n`);
+
+describe('parity with the app\'s import', { skip: noImport }, () => {
+  const file = (name, text) => ({ name, text });
+
+  test('the limits and reserved names are the app\'s', () => {
+    const { transfer } = loaded;
+    assert.equal(LIMITS.bundleBytes, transfer.PKC_BUNDLE_MAX_BYTES);
+    assert.equal(transfer.PKC_BUNDLE_EXTENSION, '.pkc.json');
+    assert.ok(LIMITS.idLength <= transfer.MAX_ID_LENGTH);
+    assert.ok(LIMITS.textLength <= transfer.MAX_TEXT_LENGTH);
+    // "__proto__" is not a valid name anywhere; the others must be refused by name.
+    assert.deepEqual([...transfer.RESERVED_NAMES].filter((name) => palette.NAME_RE.test(name)).sort(), [...APP_RESERVED_NAMES].sort());
+  });
+
+  test('a bundle written here has the form the app writes', () => {
+    const m = goodManifest();
+    assert.equal(makeBundle(m, SVG), loaded.transfer.bundleText({ manifest: m, svg: SVG }));
+  });
+
+  test('the app accepts every bundle published here, and leaves the drawing as it is', () => {
+    const { bundles } = expected(REPO_ROOT);
+    let checked = 0;
+    for (const [rel, text] of bundles) {
+      if (rel === 'bundles/index.json') continue;
+      const result = loaded.transfer.readCharacterFiles([file(path.basename(rel), text)]);
+      assert.deepEqual(result.ok ? [] : result.errors, [], rel);
+      const original = JSON.parse(text);
+      assert.deepEqual(result.character.manifest, original.manifest, rel);
+      // The app stores what its sanitizer returns: the same tree as the file, nothing stripped.
+      assert.equal(serializeDom(loaded.engine.parseSvg(result.character.svg)), serializeDom(loaded.engine.parseSvg(original.svg)), rel);
+      assert.equal(loaded.transfer.collisionOf(original.manifest.id, {}), 'new', rel);
+      checked += 1;
+    }
+    assert.ok(checked > 0);
+  });
+
+  test('the app accepts the two loose files of every character here, the starter included', () => {
+    const charactersDir = path.join(REPO_ROOT, 'characters');
+    for (const folder of listCharacterFolders(charactersDir).folders) {
+      const check = checkCharacterFolder(path.join(charactersDir, folder));
+      const result = loaded.transfer.readCharacterFiles([file('character.svg', check.svgText), file('manifest.json', check.manifestText)]);
+      assert.deepEqual(result.ok ? [] : result.errors, [], folder);
+    }
+  });
+
+  test('what the app\'s import refuses on top of the validator is refused here too', () => {
+    const cases = [
+      { name: 'a slot called constructor', manifest: { ...goodManifest(), colors: goodManifest().colors.map((c, i) => (i === 0 ? { ...c, slot: 'constructor' } : c)) }, svg: SVG.replaceAll(`"${goodManifest().colors[0].slot}`, '"constructor') },
+      { name: 'the word DOCTYPE in a comment', manifest: goodManifest(), svg: SVG.replace('>', '><!-- <!DOCTYPE svg> -->') },
+      { name: 'the word ENTITY in a comment', manifest: goodManifest(), svg: SVG.replace('>', '><!-- <!ENTITY x "y"> -->') },
+    ];
+    for (const item of cases) {
+      // Each case is fine for the validator alone: that is the point.
+      assert.deepEqual(loaded.validate.validateCharacter(item.svg, item.manifest), [], item.name);
+      const theirs = loaded.transfer.checkCharacter(item.svg, item.manifest);
+      assert.equal(theirs.ok, false, item.name);
+      const ours = [...checkRepoManifest(item.manifest, item.manifest.id), ...checkRepoSvg(item.svg)];
+      assert.ok(ours.length > 0, `${item.name}: the app refuses it, this repository does not`);
+    }
+    assert.equal(APP_DOCTYPE_RE.source, '<!\\s*(DOCTYPE|ENTITY)');
   });
 });

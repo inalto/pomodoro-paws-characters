@@ -17,8 +17,16 @@ export const CHARACTER_LICENSE = 'CC-BY-4.0';
 /** The characters that ship inside the app: their ids are taken. */
 export const BUNDLED_IDS = ['cat', 'dog', 'bunny', 'fox', 'bear', 'penguin', 'cactus', 'sprout', 'sunflower', 'tomato'];
 
+/**
+ * Names the app's import refuses anywhere (id, colour slot, variant group, option): as object
+ * keys they would reach Object.prototype. The app's list (src/characters/transfer.ts,
+ * RESERVED_NAMES) also has "__proto__", which the name rule already excludes.
+ */
+export const APP_RESERVED_NAMES = ['constructor', 'prototype'];
+
 /** Ids that would collide with something else: the starter, the index, Windows device names. */
 export const OTHER_RESERVED_IDS = [
+  ...APP_RESERVED_NAMES,
   'template', 'index', 'con', 'prn', 'aux', 'nul',
   'com0', 'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9',
   'lpt0', 'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9',
@@ -51,8 +59,27 @@ const COLOR_KEYS = ['slot', 'label', 'default', 'presets'];
 const VARIANT_KEYS = ['group', 'label', 'default', 'options'];
 const OPTION_KEYS = ['id', 'label'];
 
-/** Authors that are clearly the scaffold's placeholder, not a person. */
+/** Authors that are clearly a placeholder, not a person. */
 const PLACEHOLDER_AUTHOR_RE = /^(your name|il tuo nome|todo|tbd|author|autore|anonymous|anonimo|n\/?a|\?+|x+)$/i;
+
+/**
+ * The author of the starter. It is a placeholder on purpose: a hand copy of characters/_template
+ * that keeps it is refused like any other placeholder, so nobody is credited by accident.
+ */
+export const TEMPLATE_AUTHOR = 'Il tuo nome';
+
+export const AUTHOR_PROBLEM = 'put the name you want to be credited with (CC BY 4.0 needs one; a nickname is fine)';
+
+/**
+ * Why a name cannot be the credit of a character, or `null` when it can. Used by the validator
+ * and by "npm run new", so that the scaffold never writes an author the validator refuses.
+ * @param {unknown} author
+ * @returns {string | null}
+ */
+export function authorProblem(author) {
+  if (typeof author !== 'string' || author.trim() === '' || PLACEHOLDER_AUTHOR_RE.test(author.trim())) return AUTHOR_PROBLEM;
+  return null;
+}
 
 function isDict(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -94,6 +121,11 @@ function checkText(value, at, errors) {
   if ([...value].length > LIMITS.textLength) errors.push(`${at}: must be at most ${LIMITS.textLength} characters`);
 }
 
+/** A slot, group or option name the app's import would refuse. */
+function checkName(value, at, errors) {
+  if (APP_RESERVED_NAMES.includes(value)) errors.push(`${at}: "${value}" is a reserved name (the app refuses it): use another`);
+}
+
 function checkKeys(object, allowed, at, errors) {
   for (const key of Object.keys(object)) {
     if (!allowed.includes(key)) errors.push(`${at}: unknown field "${key}" (allowed: ${allowed.join(', ')})`);
@@ -121,8 +153,13 @@ export function checkRepoManifest(manifest, folder) {
   if (manifest.license !== CHARACTER_LICENSE) {
     errors.push(`manifest.license: must be "${CHARACTER_LICENSE}" (every character in this repository is CC BY 4.0, see LICENSE-CHARACTERS.md)`);
   }
-  if (typeof manifest.author === 'string' && PLACEHOLDER_AUTHOR_RE.test(manifest.author.trim())) {
-    errors.push('manifest.author: put the name you want to be credited with (CC BY 4.0 needs one; a nickname is fine)');
+  if (template) {
+    if (manifest.author !== TEMPLATE_AUTHOR) {
+      errors.push(`manifest.author: the starter keeps the placeholder "${TEMPLATE_AUTHOR}" (a copy made by hand must not credit anybody by accident)`);
+    }
+  } else if (typeof manifest.author === 'string' && manifest.author.trim() !== '' && authorProblem(manifest.author) !== null) {
+    // An empty author is PKC's "required".
+    errors.push(`manifest.author: ${AUTHOR_PROBLEM}`);
   }
 
   checkKeys(manifest, MANIFEST_KEYS, 'manifest', errors);
@@ -135,6 +172,7 @@ export function checkRepoManifest(manifest, folder) {
     }
     manifest.colors.forEach((entry, i) => {
       if (!isDict(entry)) return;
+      checkName(entry.slot, `manifest.colors[${i}].slot`, errors);
       checkKeys(entry, COLOR_KEYS, `manifest.colors[${i}]`, errors);
       checkText(entry.label, `manifest.colors[${i}].label`, errors);
     });
@@ -142,11 +180,13 @@ export function checkRepoManifest(manifest, folder) {
   if (Array.isArray(manifest.variants)) {
     manifest.variants.forEach((entry, i) => {
       if (!isDict(entry)) return;
+      checkName(entry.group, `manifest.variants[${i}].group`, errors);
       checkKeys(entry, VARIANT_KEYS, `manifest.variants[${i}]`, errors);
       checkText(entry.label, `manifest.variants[${i}].label`, errors);
       if (!Array.isArray(entry.options)) return;
       entry.options.forEach((option, j) => {
         if (!isDict(option)) return;
+        checkName(option.id, `manifest.variants[${i}].options[${j}].id`, errors);
         checkKeys(option, OPTION_KEYS, `manifest.variants[${i}].options[${j}]`, errors);
         checkText(option.label, `manifest.variants[${i}].options[${j}].label`, errors);
       });
@@ -154,6 +194,9 @@ export function checkRepoManifest(manifest, folder) {
   }
   return errors;
 }
+
+/** The app's own test on the raw text of an added character (src/characters/transfer.ts, checkCharacter). */
+export const APP_DOCTYPE_RE = /<!\s*(DOCTYPE|ENTITY)/i;
 
 /**
  * The repository's rules for the drawing: nothing the app would strip, nothing a parser could
@@ -176,6 +219,9 @@ export function checkRepoSvg(svgText) {
   }
   if (parsed.hasDoctype) {
     errors.push('svg: a <!DOCTYPE> is not allowed (it can define entities, which parsers expand in different ways)');
+  } else if (APP_DOCTYPE_RE.test(svgText)) {
+    // The app's import looks for these words in the raw text, comments included.
+    errors.push('svg: the text "<!DOCTYPE" or "<!ENTITY" appears in the file, also inside a comment: the app refuses the file, remove it');
   }
   if (parsed.processingInstructions.length > 0) {
     errors.push(`svg: processing instructions are not allowed (<?${parsed.processingInstructions[0]} …?>)`);

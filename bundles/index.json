@@ -11,7 +11,7 @@
       "preview": "previews/hedgehog.svg",
       "sheet": "previews/hedgehog.sheet.svg",
       "bytes": 14028,
-      "sha256": "b84f7a2f7c6d8b8c6f9bc88cd5c96facd9a7634ac8cc5fdbbcaa63d11cf9f054"
+      "sha256": "9c77b43563fda19f38f7789242511a179296250635eb4451e3b705b42f1fff82"
     },
     {
       "id": "mushroom",
@@ -22,8 +22,8 @@
       "bundle": "bundles/mushroom.pkc.json",
       "preview": "previews/mushroom.svg",
       "sheet": "previews/mushroom.sheet.svg",
-      "bytes": 14504,
-      "sha256": "70d6b3bc85e51cf21be62c7eeeb548e0feb02aea803aff1d8917b2a2c9524322"
+      "bytes": 14502,
+      "sha256": "63e178cb3cc1f3d4d1d38f34001b10475835705406b06c45c44cc44016208e1d"
     }
   ]
 }

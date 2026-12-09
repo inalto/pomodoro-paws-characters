@@ -34,8 +34,8 @@
         <g data-pk-blink="1">
           <ellipse cx="77" cy="142" rx="13.5" ry="15" fill="#fffdf8" stroke-width="3" stroke="#3c3020" data-pk-stroke="stem-ink"/>
           <g data-pk-pupil="1">
-            <circle cx="77" cy="142" r="10" fill="#33261f"/>
-            <circle cx="73.3" cy="137.8" r="3.6" fill="#ffffff"/>
+            <circle cx="77" cy="142" r="9" fill="#33261f"/>
+            <circle cx="73.3" cy="137.8" r="3.3" fill="#ffffff"/>
             <circle cx="81" cy="146.2" r="1.8" fill="#ffffff"/>
           </g>
         </g>
@@ -44,8 +44,8 @@
         <g data-pk-blink="1">
           <ellipse cx="123" cy="142" rx="13.5" ry="15" fill="#fffdf8" stroke-width="3" stroke="#3c3020" data-pk-stroke="stem-ink"/>
           <g data-pk-pupil="1">
-            <circle cx="123" cy="142" r="10" fill="#33261f"/>
-            <circle cx="119.3" cy="137.8" r="3.6" fill="#ffffff"/>
+            <circle cx="123" cy="142" r="9" fill="#33261f"/>
+            <circle cx="119.3" cy="137.8" r="3.3" fill="#ffffff"/>
             <circle cx="127" cy="146.2" r="1.8" fill="#ffffff"/>
           </g>
         </g>

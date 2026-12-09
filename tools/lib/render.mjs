@@ -3,11 +3,12 @@
 //
 // It applies the same rules as the engine (src/characters/engine.ts in the app): colour slots
 // and their derived shades, one visible option per variant group, elements tagged with
-// data-pk-state shown only in their states. Animations, blinking and eye tracking need the
-// engine; a preview shows every part at rest, as drawn.
+// data-pk-state shown only in their states. Loops need the engine ("npm run play" or the app);
+// a still picture can show the two things a reviewer must check about the eyes: the pupils at
+// the limit of their range (`gaze`) and the eyes in the middle of a blink (`blink`).
 import { normalizeHex, paletteColors } from './palette.mjs';
-import { ownPaint, parseSvg, sanitizeTree, PKC_STATES, PKC_VIEWBOX } from './pkc.mjs';
-import { descendants, getAttribute, removeElement, serialize } from './xml.mjs';
+import { DEFAULT_EYE_RANGE, ownPaint, parseEyeRange, parseSvg, sanitizeTree, PKC_STATES, PKC_VIEWBOX } from './pkc.mjs';
+import { descendants, getAttribute, hasAttribute, removeElement, serialize } from './xml.mjs';
 
 function setAttribute(el, name, value) {
   const attr = el.attributes.find((a) => a.name === name);
@@ -83,7 +84,81 @@ const ROOT_DROP = /^(xmlns(:.*)?|viewBox|width|height|x|y|id|version|data-pk.*)$
  * @property {Record<string, string>} [variants] variant group → option; missing groups use the manifest default
  * @property {Record<string, string>} [colors] slot → #rrggbb; missing slots use the manifest default
  * @property {string} [idPrefix] makes the ids of this copy unique in the page it goes into
+ * @property {{ x: number, y: number }} [gaze] where the eyes look, as a direction: each pupil sits at
+ *   (x × horizontal range, y × vertical range), the engine's own rule. (1, 0) is fully right,
+ *   (0, -1) fully up; for a corner pass a point of the unit circle, such as (0.707, 0.707).
+ * @property {boolean} [blink] the eyes at the narrowest point of a blink
  */
+
+/** How flat an eye gets in the middle of a blink (the engine's pk-blink keyframes). */
+export const BLINK_SCALE = 0.12;
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function num(el, name) {
+  const raw = getAttribute(el, name);
+  const n = raw === null || raw.trim() === '' ? NaN : Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Rest position of a pupil from its attributes, as the engine does without layout. */
+function attributeCentre(el) {
+  const cx = num(el, 'cx');
+  const cy = num(el, 'cy');
+  if (cx !== null && cy !== null) return { x: cx, y: cy };
+  const x = num(el, 'x');
+  const y = num(el, 'y');
+  if (x !== null && y !== null) return { x: x + (num(el, 'width') ?? 0) / 2, y: y + (num(el, 'height') ?? 0) / 2 };
+  const child = descendants(el).find((node) => ['circle', 'ellipse', 'rect'].includes(node.localName));
+  return child ? attributeCentre(child) : null;
+}
+
+function isHidden(el) {
+  for (let node = el; node; node = node.parent) {
+    if (getAttribute(node, 'display') === 'none') return true;
+    if (/(^|;)\s*display\s*:\s*none/i.test(getAttribute(node, 'style') ?? '')) return true;
+  }
+  return false;
+}
+
+/**
+ * A square of the viewBox around the eyes that are visible when idle, for close-ups.
+ * `null` when the pupils cannot be located from plain attributes (a pupil drawn as a path, or
+ * under a transformed group): the caller then shows the whole character.
+ * @param {string} svgText
+ * @returns {string | null} a viewBox value
+ */
+export function eyesViewBox(svgText) {
+  const root = parseSvg(svgText);
+  if (!root) return null;
+  const centres = [];
+  for (const eye of descendants(root).filter((el) => hasAttribute(el, 'data-pk-eye'))) {
+    if (isHidden(eye)) continue;
+    for (const pupil of descendants(eye).filter((el) => hasAttribute(el, 'data-pk-pupil'))) {
+      for (let node = pupil.parent; node && node !== root; node = node.parent) {
+        if (hasAttribute(node, 'transform')) return null;
+      }
+      const centre = attributeCentre(pupil);
+      if (!centre) return null;
+      centres.push(centre);
+    }
+  }
+  if (centres.length === 0) return null;
+  const xs = centres.map((c) => c.x);
+  const ys = centres.map((c) => c.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const spread = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const side = Math.min(200, Math.max(80, spread + 56));
+  return `${round2(cx - side / 2)} ${round2(cy - side / 2)} ${round2(side)} ${round2(side)}`;
+}
+
+function appendStyle(el, declarations) {
+  const style = (getAttribute(el, 'style') ?? '').trim().replace(/;$/, '');
+  setAttribute(el, 'style', style ? `${style};${declarations}` : declarations);
+}
 
 /**
  * Renders one look of a character.
@@ -161,6 +236,25 @@ export function renderLook(svgText, manifest, look = {}) {
     else removeElement(toggle.el);
   }
 
+  // Eyes: the pupils where the engine would put them, the blink at its narrowest.
+  if (look.gaze && Number.isFinite(look.gaze.x) && Number.isFinite(look.gaze.y)) {
+    for (const eye of descendants(root).filter((el) => hasAttribute(el, 'data-pk-eye'))) {
+      const range = parseEyeRange(getAttribute(eye, 'data-pk-eye-range')) ?? { rx: DEFAULT_EYE_RANGE, ry: DEFAULT_EYE_RANGE };
+      const dx = round2(look.gaze.x * range.rx);
+      const dy = round2(look.gaze.y * range.ry);
+      if (dx === 0 && dy === 0) continue;
+      for (const pupil of descendants(eye).filter((el) => hasAttribute(el, 'data-pk-pupil'))) {
+        const own = getAttribute(pupil, 'transform');
+        setAttribute(pupil, 'transform', `translate(${dx} ${dy})${own ? ` ${own}` : ''}`);
+      }
+    }
+  }
+  if (look.blink) {
+    for (const el of descendants(root).filter((node) => hasAttribute(node, 'data-pk-blink'))) {
+      appendStyle(el, `transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(${BLINK_SCALE})`);
+    }
+  }
+
   for (const el of descendants(root)) {
     el.attributes = el.attributes.filter((a) => !a.name.startsWith('data-pk'));
   }
@@ -175,11 +269,13 @@ export function renderLook(svgText, manifest, look = {}) {
  * One look as a nested `<svg>`, ready to be placed in a bigger picture.
  * @param {string} svgText
  * @param {object} manifest
- * @param {Look & { x: number, y: number, size: number }} place
+ * @param {Look & { x: number, y: number, size: number, viewBox?: string | null }} place
+ *   `viewBox` shows a part of the character (a close-up), clipped to the cell
  */
 export function renderCell(svgText, manifest, place) {
   const look = renderLook(svgText, manifest, place);
   if (!look) return '';
   const { x, y, size } = place;
-  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${PKC_VIEWBOX}" overflow="visible" ${look.rootAttributes}>${look.inner}</svg>`;
+  const view = place.viewBox ? `viewBox="${place.viewBox}" overflow="hidden"` : `viewBox="${PKC_VIEWBOX}" overflow="visible"`;
+  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" ${view} ${look.rootAttributes}>${look.inner}</svg>`;
 }
