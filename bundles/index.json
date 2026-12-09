@@ -1,0 +1,29 @@
+{
+  "pkc": 1,
+  "characters": [
+    {
+      "id": "hedgehog",
+      "name": "Riccio",
+      "kind": "animal",
+      "author": "Alain Martini",
+      "license": "CC-BY-4.0",
+      "bundle": "bundles/hedgehog.pkc.json",
+      "preview": "previews/hedgehog.svg",
+      "sheet": "previews/hedgehog.sheet.svg",
+      "bytes": 14028,
+      "sha256": "b84f7a2f7c6d8b8c6f9bc88cd5c96facd9a7634ac8cc5fdbbcaa63d11cf9f054"
+    },
+    {
+      "id": "mushroom",
+      "name": "Funghetto",
+      "kind": "plant",
+      "author": "Alain Martini",
+      "license": "CC-BY-4.0",
+      "bundle": "bundles/mushroom.pkc.json",
+      "preview": "previews/mushroom.svg",
+      "sheet": "previews/mushroom.sheet.svg",
+      "bytes": 14504,
+      "sha256": "70d6b3bc85e51cf21be62c7eeeb548e0feb02aea803aff1d8917b2a2c9524322"
+    }
+  ]
+}

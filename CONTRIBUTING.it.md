@@ -1,0 +1,282 @@
+# Contribuire con un personaggio
+
+[English](CONTRIBUTING.md) · **Italiano**
+
+Grazie di voler aggiungere un compagno a Pomodoro Paws. In questa pagina c'è tutto: che cosa
+mandare, che cosa viene controllato da una macchina, che cosa da una persona, e che cosa
+accetti contribuendo.
+
+Se vuoi soltanto *proporre* un personaggio perché lo disegni qualcun altro, apri invece una
+[richiesta di personaggio](../../issues/new?template=character-request.yml).
+
+Indice: [In breve](#in-breve) · [Che cosa accetti](#che-cosa-accetti) ·
+[Preparazione](#preparazione) · [La cartella](#la-cartella) · [L'id](#lid) ·
+[Il manifest](#il-manifest) · [Il disegno](#il-disegno) · [L'asticella della qualità](#lasticella-della-qualità) ·
+[Controlla da te](#controlla-da-te) · [Apri la pull request](#apri-la-pull-request) ·
+[Come funziona la revisione](#come-funziona-la-revisione) · [Dopo la pubblicazione](#dopo-la-pubblicazione)
+
+## In breve
+
+- Un personaggio per pull request, in una sola cartella: `characters/<id>/` con esattamente
+  due file, `character.svg` e `manifest.json`.
+- È **un tuo lavoro originale**, e lo pubblichi con licenza **CC BY 4.0** con il tuo nome in
+  `"author"`.
+- `npm run validate` passa, hai lanciato `npm run build`, e i file generati sono nella pull
+  request.
+- È simpatico a 240 px e ancora leggibile a 64 px.
+
+Come si disegna un personaggio e come lo si prepara per l'app è spiegato passo per passo nel
+repository dell'app:
+
+- la guida per chi disegna: [docs/guide/creare-personaggi.it.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creare-personaggi.it.md)
+  (in inglese: [creating-characters.en.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/guide/creating-characters.en.md));
+- il formato, PKC v1, con tutti gli attributi e tutte le regole di validazione:
+  [docs/character-format.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md).
+
+Questa pagina non li ripete. Dice che cosa si chiede a un personaggio *in questo repository*.
+
+## Che cosa accetti
+
+Aprendo una pull request con un personaggio dichiari che:
+
+1. **L'hai fatto tu.** Il disegno è un tuo lavoro originale, oppure possiedi tutti i diritti
+   necessari per pubblicarlo con la licenza indicata sotto.
+2. **Non copia nessuno.** Non è ricalcato, ridisegnato o adattato dal personaggio, dalla
+   mascotte, dal logo, dalle emoji, dagli sticker, dal gioco o dal film di qualcun altro, e
+   non raffigura un personaggio registrato o comunque riconoscibile, un marchio o una persona
+   reale. Disegnare "una volpe" va benissimo; disegnare *quella* volpe no.
+3. **Non hanno deciso gli strumenti al posto tuo.** Se hai usato uno strumento generativo,
+   puoi contribuire con il risultato solo se hai titolo per concederlo con licenza CC BY 4.0,
+   se non riproduce il lavoro di altri, e se lo dichiari nella pull request. Un risultato che
+   non hai il diritto di licenziare qui non può stare.
+4. **È amichevole.** Niente di offensivo, sessuale, violento, politico, o pensato per
+   prendere in giro un gruppo o una persona. L'app si usa al lavoro e a scuola, a tutte le età.
+5. **Lo concedi con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it).**
+   Chiunque può usare, condividere e modificare il tuo personaggio, anche a scopo commerciale,
+   purché ti citi come autore. I diritti d'autore restano tuoi. La licenza non si può revocare
+   per le copie già in circolazione. La citazione è il nome scritto in `"author"`: compare nei
+   crediti dell'app e nella galleria, quindi scegli il nome con cui vuoi farti conoscere (va
+   bene anche un soprannome).
+
+Se invece contribuisci con modifiche agli strumenti, quelle sono distribuite con licenza
+[MIT](LICENSE), come il resto del codice.
+
+## Preparazione
+
+Ti servono [Node.js](https://nodejs.org) 20 o successivo e Git.
+
+```sh
+git clone https://github.com/<tu>/pomodoro-paws-characters.git
+cd pomodoro-paws-characters
+npm ci
+npm run new -- il-mio-personaggio --name "Il mio personaggio" --author "Il tuo nome" --kind animal
+```
+
+`npm run new` copia il modello da `characters/_template/` in `characters/il-mio-personaggio/`
+e compila il manifest. Il risultato supera già tutti i controlli: da lì in poi sostituisci le
+sue forme con le tue. Non modificare `_template`.
+
+## La cartella
+
+```
+characters/<id>/
+  character.svg    il disegno: un SVG con gli attributi data-pk-*
+  manifest.json    nome, autore, licenza, i colori e le forme che si possono cambiare
+```
+
+- Esattamente questi due file, come file normali. Niente anteprime, sorgenti, appunti,
+  sottocartelle o collegamenti. (I tuoi sorgenti `.afdesign`, `.fig` o di Inkscape tienili per
+  te.)
+- Tutti e due sono testo UTF-8 senza BOM. I fine riga non contano: Git li salva come LF.
+- `character.svg` pesa al massimo **60 KB** (61 440 byte: è il limite dell'app),
+  `manifest.json` al massimo **8 KB**, e il pacchetto costruito con i due,
+  `bundles/<id>.pkc.json`, al massimo **80 KB**. Un personaggio disegnato a mano di solito sta
+  fra 10 e 20 KB.
+
+## L'id
+
+L'id è il nome della cartella, l'`"id"` del manifest e il nome dei file che le persone
+scaricano, quindi deve andare bene dappertutto:
+
+- lettere minuscole `a-z`, cifre `0-9` e trattini singoli `-` fra una parola e l'altra;
+  comincia con una lettera e non finisce con un trattino: `hedgehog`, `red-panda`, `owl2`;
+- da 2 a 32 caratteri;
+- uguale nel nome della cartella e in `manifest.json`;
+- unico in questo repository;
+- diverso da quelli dei personaggi inclusi nell'app: `cat`, `dog`, `bunny`, `fox`, `bear`,
+  `penguin`, `cactus`, `sprout`, `sunflower`, `tomato`;
+- diverso dai nomi riservati: `template`, `index`, e i nomi che Windows riserva alle
+  periferiche (`con`, `prn`, `aux`, `nul`, `com0`…`com9`, `lpt0`…`lpt9`).
+
+Puoi disegnare un altro gatto, naturalmente: dagli un id tutto suo (`tabby-cat`,
+`sleepy-cat`).
+
+## Il manifest
+
+```json
+{
+  "pkc": 1,
+  "id": "il-mio-personaggio",
+  "name": "Il mio personaggio",
+  "kind": "animal",
+  "author": "Il tuo nome",
+  "license": "CC-BY-4.0",
+  "colors": [
+    { "slot": "body", "label": "Corpo", "default": "#9fd3c7", "presets": ["#9fd3c7", "#f6c1a8"] }
+  ],
+  "variants": []
+}
+```
+
+In più rispetto a ciò che chiede il formato:
+
+- `"license"` è esattamente `"CC-BY-4.0"`.
+- `"author"` contiene un nome vero da citare: non vuoto, non `Il tuo nome`, `TODO`,
+  `Anonimo` e simili.
+- Solo i campi del formato: `pkc`, `id`, `name`, `kind`, `author`, `license`, `colors`
+  (`slot`, `label`, `default`, `presets`) e `variants` (`group`, `label`, `default`, `options`
+  con `id` e `label`). Un campo sconosciuto è un errore: così un refuso non passa inosservato.
+- `name`, `author` e tutte le `label` sono una riga di testo semplice, al massimo 60
+  caratteri, senza spazi all'inizio o alla fine e senza caratteri di controllo o invisibili.
+- **Almeno uno slot colore.** L'app accetta anche un personaggio che non ne ha; qui ogni
+  personaggio si può ricolorare.
+- I gruppi di varianti sono facoltativi, come nell'app (se ne aggiungi uno servono almeno due
+  opzioni, e ogni opzione deve esistere nel disegno). Con due o tre gruppi un personaggio è
+  molto più divertente da personalizzare.
+
+**Lingua.** L'app mostra `name` e le etichette così come le scrivi. I personaggi inclusi
+nell'app sono in italiano; qui vanno bene sia l'italiano sia l'inglese. Scrivi nella lingua
+che conosci meglio, con parole brevi e semplici ("Orecchie", "Coda", "Sciarpa").
+
+## Il disegno
+
+Il tuo SVG deve essere un PKC v1 valido: le stesse regole che applica l'app, controllate dallo
+stesso codice (vedi [tools/README.md](tools/README.md)). Quelle su cui si inciampa più spesso:
+
+- la radice è `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" data-pk="1">`;
+- solo forme vettoriali: `g`, `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`,
+  `polygon`, `defs`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `use`,
+  `symbol`, `title`, `desc`. Niente `<text>` (convertilo in tracciati), niente `<image>`,
+  niente `<style>`, niente filtri, niente `<script>`, niente `<foreignObject>`, niente
+  animazioni SMIL, niente elementi privati degli editor (da Inkscape salva come *SVG puro*);
+- niente che esca dal file: nessun gestore di eventi, nessun `href` o `url(...)` esterno,
+  niente `data:` o `javascript:`, niente `@import`, e negli attributi solo le funzioni CSS
+  elencate dal formato;
+- **almeno un occhio che segue il puntatore**: un `data-pk-eye` con dentro un `data-pk-pupil`.
+  Vale anche per le piante;
+- ogni slot colore del manifest è usato nel disegno, e ogni elemento collegato a uno slot ha
+  anche un colore normale tutto suo, così il file è giusto anche aperto da solo;
+- le parti che non appartengono all'aspetto predefinito in attesa (altre varianti, altri
+  stati) hanno `display="none"`.
+
+E le regole di questo repository:
+
+- **Ciò che viene esaminato è ciò che viene eseguito.** L'app ripulisce ogni personaggio prima
+  di mostrarlo. Qui un file deve attraversare quella pulizia *senza cambiare*: se la pulizia
+  toglierebbe qualcosa, il file è rifiutato, così nessuno deve chiedersi che aspetto abbia un
+  personaggio dopo essere stato ripulito.
+- Niente `<!DOCTYPE>` e niente istruzioni di elaborazione (`<?xml-stylesheet …?>` e simili).
+  La dichiarazione XML `<?xml version="1.0"?>` va bene.
+- **Ogni stato del timer è diverso dall'attesa.** `focus`, `break` e `done` hanno ciascuno
+  almeno un elemento con `data-pk-state` che in quello stato compare, oppure scompare: un
+  oggetto, un'espressione, una posa. (L'app lo chiede solo ai suoi personaggi inclusi.)
+
+## L'asticella della qualità
+
+Una macchina non sa dire se un personaggio è bello. Chi fa la revisione guarda
+`previews/<id>.sheet.svg` e il personaggio dentro l'app, e si chiede:
+
+- **Si legge a 64 px?** È la sua dimensione nell'elenco dei personaggi; le miniature delle
+  forme sono a 48 px. Forme grandi e semplici, testa grande, occhi grandi con un riflesso
+  bianco, tratti di 3 o 4 unità, niente di sottile.
+- **Sono stati pensati tutti e quattro gli stati?** `idle` è una posa tranquilla. `focus`,
+  `break` e `done` raccontano ciascuno una piccola storia (al lavoro, a riposo, in festa), e
+  gli oggetti non coprono il viso.
+- **Gli occhi seguono bene?** Le pupille restano dentro gli occhi guardando verso qualsiasi
+  angolo (`data-pk-eye-range` vale all'incirca *raggio dell'occhio − raggio della pupilla*), e
+  il battito di ciglia schiaccia l'occhio intero.
+- **I colori reggono?** Con ogni campione proposto, e con una scelta molto scura e una molto
+  chiara, il viso resta leggibile: disegna i contorni con `<slot>-dark` e i tratti del viso
+  con `<slot>-ink`. I colori fissi funzionano su sfondo chiaro e su sfondo scuro.
+- **Le forme si combinano?** Ogni opzione di ogni gruppo di varianti sta bene con ogni opzione
+  degli altri.
+- **È di famiglia?** Morbido, arrotondato, amichevole: a suo agio accanto agli altri della
+  galleria, senza imitarne nessuno.
+- **È originale?** Vedi [Che cosa accetti](#che-cosa-accetti).
+
+## Controlla da te
+
+```sh
+npm run validate -- il-mio-personaggio   # il formato e le regole del repository, un problema per riga
+npm run build                            # scrive bundles/, previews/ e le gallerie nei README
+npm run check                            # fallisce se i file generati non sono aggiornati
+npm test                                 # i test degli strumenti (servono solo se modifichi tools/)
+```
+
+Poi **guardalo**:
+
+- apri `previews/il-mio-personaggio.sheet.svg` in un browser: dimensioni, stati, ogni opzione
+  delle varianti, altri colori, sfondo chiaro e scuro;
+- carica `bundles/il-mio-personaggio.pkc.json` nell'app (Personalizza → Aggiungi personaggio)
+  e guardalo respirare, sbattere le palpebre, seguire il puntatore e attraversare un Pomodoro
+  intero. Le anteprime sono immagini ferme; il movimento lo mostra solo l'app.
+
+I controlli leggono soltanto i tuoi due file. Niente di ciò che sta nella cartella di un
+personaggio viene mai eseguito.
+
+## Apri la pull request
+
+- Un personaggio per pull request.
+- Metti nel commit la tua cartella **e** ciò che `npm run build` ha generato per lei:
+
+  ```
+  characters/il-mio-personaggio/character.svg
+  characters/il-mio-personaggio/manifest.json
+  bundles/il-mio-personaggio.pkc.json
+  bundles/index.json
+  previews/il-mio-personaggio.svg
+  previews/il-mio-personaggio.sheet.svg
+  README.md, README.it.md        (cambia solo il blocco della galleria)
+  ```
+
+- Nella stessa pull request non toccare altro. Le modifiche a `tools/`, a `.github/` o ai
+  documenti sono benvenute, ma a parte: vengono esaminate come codice.
+- Compila la lista di controllo del modello di pull request, compresa la dichiarazione di
+  originalità e di licenza.
+- Se mentre il tuo personaggio aspettava ne è stato pubblicato un altro e Git segnala un
+  conflitto in `bundles/index.json` o in un README, unisci `main` al tuo ramo e rilancia
+  `npm run build`: i file generati si riscrivono da soli.
+
+## Come funziona la revisione
+
+1. **I controlli automatici** partono a ogni pull request: i test, `npm run validate` e
+   `npm run check`. Girano senza alcun segreto e con accesso in sola lettura, e non eseguono
+   mai un personaggio. Un controllo rosso arriva con l'elenco dei problemi, uno per riga, nel
+   log e accanto al file.
+2. **Una persona lo guarda**: i due file (un SVG è testo, e viene letto), il foglio di
+   anteprima, il personaggio in funzione nell'app, e l'[asticella della qualità](#lasticella-della-qualità).
+   Può chiedere modifiche, o suggerirle. Le piccole correzioni (un'etichetta, un colore)
+   possono essere aggiunte direttamente al tuo ramo, se permetti le modifiche da parte di chi
+   mantiene il repository.
+3. **Pubblicazione.** Quando i controlli sono verdi e c'è un'approvazione, il personaggio
+   viene unito e compare nella galleria. Non ci sono tempi garantiti: è un progetto di
+   volontari.
+
+Un personaggio può essere rifiutato: se non è originale, se non è amichevole, se somiglia
+troppo a uno che c'è già, o se dopo uno o due giri di osservazioni non raggiunge l'asticella
+della qualità. Un rifiuto riguarda il disegno, mai te.
+
+## Dopo la pubblicazione
+
+- **Correzioni e miglioramenti** a un personaggio arrivano dal suo autore, o da qualcun altro
+  con l'accordo dell'autore nella pull request. (La CC BY 4.0 permette a chiunque di
+  pubblicare un adattamento; per farlo qui, con lo stesso id, serve il sì dell'autore. Con un
+  id nuovo e citando l'autore originale, un adattamento è un personaggio nuovo.)
+- **Non rinominare** l'id, gli slot colore, i gruppi di varianti o le loro opzioni dopo la
+  pubblicazione: le personalizzazioni salvate dalle persone fanno riferimento a quei nomi.
+  Aggiungere uno slot, un gruppo o un'opzione va bene.
+- **Vuoi togliere il tuo personaggio?** Apri una issue: sarà rimosso dal repository. Le copie
+  già scaricate mantengono la loro licenza.
+- **Pensi che un personaggio copi qualcosa?** Apri una issue, oppure scrivi in privato a chi
+  mantiene il repository, se preferisci. Un personaggio che risulta non originale viene
+  rimosso.
