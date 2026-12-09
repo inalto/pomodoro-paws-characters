@@ -1,0 +1,14 @@
+# Everything textual is stored and checked out with LF, on every platform:
+# bundles, previews and their hashes must not depend on who generated them.
+* text=auto eol=lf
+*.svg text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.yml text eol=lf
+*.png binary
+
+# Generated from characters/ by "npm run build". Bundles are collapsed in diffs;
+# previews are left open, because reviewers look at them.
+bundles/** linguist-generated
+package-lock.json linguist-generated

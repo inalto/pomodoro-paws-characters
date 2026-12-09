@@ -1,0 +1,24 @@
+{
+  "name": "pomodoro-paws-characters",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Community characters for Pomodoro Paws, with the tools that check them.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Alain Martini",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "bundle": "node tools/bundle.mjs",
+    "preview": "node tools/preview.mjs",
+    "build": "node tools/bundle.mjs && node tools/preview.mjs",
+    "check": "node tools/check.mjs",
+    "new": "node tools/new.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "saxes": "6.0.0"
+  }
+}
