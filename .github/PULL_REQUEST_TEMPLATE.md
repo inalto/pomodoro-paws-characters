@@ -26,10 +26,12 @@ IT: Aggiungi o aggiorni un personaggio? Compila tutto qui sotto.
 
 **Quality / Qualità**
 
-- [ ] I opened `previews/<id>.sheet.svg`: the character reads well at 64 px, on light and dark, in all four states, with every variant and with the other colours.
-      _Ho aperto `previews/<id>.sheet.svg`: il personaggio si legge bene a 64 px, su chiaro e su scuro, nei quattro stati, con ogni variante e con gli altri colori._
-- [ ] I loaded `bundles/<id>.pkc.json` in the app (Personalizza → Aggiungi personaggio): it breathes, blinks, and its pupils stay inside the eyes.
-      _Ho caricato `bundles/<id>.pkc.json` nell'app (Personalizza → Aggiungi personaggio): respira, sbatte le palpebre, e le pupille restano dentro gli occhi._
+- [ ] I opened `previews/<id>.sheet.svg`: the character reads well at 64 px, on light and dark, in all four states, with every shape and combination and with the other colours, and in the *Eyes* row the pupils stay inside the eyes.
+      _Ho aperto `previews/<id>.sheet.svg`: il personaggio si legge bene a 64 px, su chiaro e su scuro, nei quattro stati, con ogni forma e combinazione e con gli altri colori, e nella riga *Eyes* le pupille restano dentro gli occhi._
+- [ ] I watched it move with `npm run play -- <id>`: it breathes, blinks, and its pupils follow the pointer without leaving the eyes.
+      _L'ho guardato muoversi con `npm run play -- <id>`: respira, sbatte le palpebre, e le pupille seguono il puntatore senza uscire dagli occhi._
+- [ ] I added `bundles/<id>.pkc.json` to the app (Personalizza → Aggiungi personaggio) and watched the four states there. Leave this one unticked if your version of the app has no *Aggiungi personaggio* button: a maintainer will do it.
+      _Ho aggiunto `bundles/<id>.pkc.json` all'app (Personalizza → Aggiungi personaggio) e lì ho guardato i quattro stati. Lascia vuota questa casella se nella tua versione dell'app non c'è il pulsante *Aggiungi personaggio*: lo farà chi mantiene il repository._
 
 **Originality and licence / Originalità e licenza**
 

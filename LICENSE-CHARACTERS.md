@@ -42,9 +42,11 @@ character, credit the original author next to your own name.
 
 ## The starter
 
-`characters/_template/` is there to be copied. Its author allows you to use it as the base of
-your own character without crediting it: a character you draw on top of the starter is yours,
-and carries your name only.
+`characters/_template/` is there to be copied. Its author, Alain Martini, allows you to use it
+as the base of your own character without crediting it: a character you draw on top of the
+starter is yours, and carries your name only. That is why the `"author"` of the starter's
+manifest is a placeholder (`Il tuo nome`, "your name"), which the checks refuse in any other
+folder.
 
 ## What the licence does not cover
 
@@ -100,9 +102,10 @@ un personaggio adattato, cita l'autore originale accanto al tuo nome.
 
 ## Il modello
 
-`characters/_template/` esiste per essere copiato. Il suo autore ti permette di usarlo come
-base del tuo personaggio senza citarlo: un personaggio che disegni sopra il modello è tuo, e
-porta solo il tuo nome.
+`characters/_template/` esiste per essere copiato. Il suo autore, Alain Martini, ti permette
+di usarlo come base del tuo personaggio senza citarlo: un personaggio che disegni sopra il
+modello è tuo, e porta solo il tuo nome. Per questo nel manifest del modello `"author"` è un
+segnaposto (`Il tuo nome`), che i controlli rifiutano in qualsiasi altra cartella.
 
 ## Che cosa la licenza non copre
 

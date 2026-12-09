@@ -12,7 +12,7 @@ body:
     id: what
     attributes:
       label: Which character? / Quale personaggio?
-      description: An animal, a plant, an object with a face… / Un animale, una pianta, un oggetto con una faccia…
+      description: An animal, a plant, an imaginary creature, an object with a face… / Un animale, una pianta, una creatura immaginaria, un oggetto con una faccia…
       placeholder: A sleepy owl / Un gufo assonnato
     validations:
       required: true

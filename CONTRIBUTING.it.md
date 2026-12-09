@@ -12,7 +12,7 @@ Se vuoi soltanto *proporre* un personaggio perché lo disegni qualcun altro, apr
 Indice: [In breve](#in-breve) · [Che cosa accetti](#che-cosa-accetti) ·
 [Preparazione](#preparazione) · [La cartella](#la-cartella) · [L'id](#lid) ·
 [Il manifest](#il-manifest) · [Il disegno](#il-disegno) · [L'asticella della qualità](#lasticella-della-qualità) ·
-[Controlla da te](#controlla-da-te) · [Apri la pull request](#apri-la-pull-request) ·
+[Controlla da te](#controlla-da-te) · [Guardalo muoversi](#guardalo-muoversi) · [Apri la pull request](#apri-la-pull-request) ·
 [Come funziona la revisione](#come-funziona-la-revisione) · [Dopo la pubblicazione](#dopo-la-pubblicazione)
 
 ## In breve
@@ -23,7 +23,7 @@ Indice: [In breve](#in-breve) · [Che cosa accetti](#che-cosa-accetti) ·
   `"author"`.
 - `npm run validate` passa, hai lanciato `npm run build`, e i file generati sono nella pull
   request.
-- È simpatico a 240 px e ancora leggibile a 64 px.
+- È simpatico a 220 px e ancora leggibile a 64 px.
 
 Come si disegna un personaggio e come lo si prepara per l'app è spiegato passo per passo nel
 repository dell'app:
@@ -34,6 +34,10 @@ repository dell'app:
   [docs/character-format.md](https://github.com/inalto/pomodoro-paws/blob/main/docs/character-format.md).
 
 Questa pagina non li ripete. Dice che cosa si chiede a un personaggio *in questo repository*.
+
+Gli strumenti parlano inglese: i messaggi dei comandi e le scritte del foglio di anteprima
+sono in inglese, con la grafia dell'app (*color*). Sul foglio: *States* sono gli stati,
+*Combinations* le combinazioni di forme, *Other colors* gli altri colori, *Eyes* gli occhi.
 
 ## Che cosa accetti
 
@@ -69,12 +73,28 @@ Ti servono [Node.js](https://nodejs.org) 20 o successivo e Git.
 git clone https://github.com/<tu>/pomodoro-paws-characters.git
 cd pomodoro-paws-characters
 npm ci
-npm run new -- il-mio-personaggio --name "Il mio personaggio" --author "Il tuo nome" --kind animal
+npm run new -- il-mio-personaggio --name "Il mio personaggio" --author "Ada Verdi" --kind animal
 ```
+
+Al posto di `il-mio-personaggio`, `Il mio personaggio` e `Ada Verdi` metti il tuo id, il tuo
+nome del personaggio e il nome con cui vuoi essere citato. Senza `--author` viene usato il
+nome della tua configurazione di Git; un segnaposto come `Il tuo nome` viene rifiutato. Con
+`--lang en` l'etichetta del modello è in inglese ("Body" invece di "Corpo").
 
 `npm run new` copia il modello da `characters/_template/` in `characters/il-mio-personaggio/`
 e compila il manifest. Il risultato supera già tutti i controlli: da lì in poi sostituisci le
-sue forme con le tue. Non modificare `_template`.
+sue forme con le tue. Il modello contiene uno slot colore (`body`), due occhi con pupilla e
+battito di ciglia, gli occhi chiusi per la pausa, le sopracciglia per il lavoro, una scintilla
+che fluttua per la festa, e un ciclo di respiro.
+
+Parti sempre da `npm run new`, e non modificare `_template`. Se invece copi la cartella a
+mano, la copia non è valida finché non cambi il suo `"id"` e non metti il tuo nome in
+`"author"` (l'autore del modello è un segnaposto, apposta).
+
+Anche il repository dell'app ha un `_template`, in `src/characters/_template/`. **Non è lo
+stesso file**: ha la licenza MIT dell'app e non reagisce al lavoro e alla festa, quindi un
+personaggio nato da lì non supera i controlli di questo repository finché non ha
+`"license": "CC-BY-4.0"` e quelle due reazioni. Parti da quello di questo repository.
 
 ## La cartella
 
@@ -90,8 +110,9 @@ characters/<id>/
 - Tutti e due sono testo UTF-8 senza BOM. I fine riga non contano: Git li salva come LF.
 - `character.svg` pesa al massimo **60 KB** (61 440 byte: è il limite dell'app),
   `manifest.json` al massimo **8 KB**, e il pacchetto costruito con i due,
-  `bundles/<id>.pkc.json`, al massimo **80 KB**. Un personaggio disegnato a mano di solito sta
-  fra 10 e 20 KB.
+  `bundles/<id>.pkc.json`, al massimo **80 KB**. Un personaggio di solito sta fra 8 e 20 KB: i
+  due pubblicati qui pesano circa 11 KB l'uno, scritti a mano; lo stesso disegno salvato da un
+  editor come *SVG puro* pesa un po' di più.
 
 ## L'id
 
@@ -105,8 +126,8 @@ scaricano, quindi deve andare bene dappertutto:
 - unico in questo repository;
 - diverso da quelli dei personaggi inclusi nell'app: `cat`, `dog`, `bunny`, `fox`, `bear`,
   `penguin`, `cactus`, `sprout`, `sunflower`, `tomato`;
-- diverso dai nomi riservati: `template`, `index`, e i nomi che Windows riserva alle
-  periferiche (`con`, `prn`, `aux`, `nul`, `com0`…`com9`, `lpt0`…`lpt9`).
+- diverso dai nomi riservati: `template`, `index`, `constructor`, `prototype`, e i nomi che
+  Windows riserva alle periferiche (`con`, `prn`, `aux`, `nul`, `com0`…`com9`, `lpt0`…`lpt9`).
 
 Puoi disegnare un altro gatto, naturalmente: dagli un id tutto suo (`tabby-cat`,
 `sleepy-cat`).
@@ -119,7 +140,7 @@ Puoi disegnare un altro gatto, naturalmente: dagli un id tutto suo (`tabby-cat`,
   "id": "il-mio-personaggio",
   "name": "Il mio personaggio",
   "kind": "animal",
-  "author": "Il tuo nome",
+  "author": "Ada Verdi",
   "license": "CC-BY-4.0",
   "colors": [
     { "slot": "body", "label": "Corpo", "default": "#9fd3c7", "presets": ["#9fd3c7", "#f6c1a8"] }
@@ -131,8 +152,10 @@ Puoi disegnare un altro gatto, naturalmente: dagli un id tutto suo (`tabby-cat`,
 In più rispetto a ciò che chiede il formato:
 
 - `"license"` è esattamente `"CC-BY-4.0"`.
-- `"author"` contiene un nome vero da citare: non vuoto, non `Il tuo nome`, `TODO`,
-  `Anonimo` e simili.
+- `"author"` contiene un nome vero da citare: non vuoto, non `Il tuo nome`, `Your name`,
+  `TODO`, `Anonimo` e simili. `npm run new` rifiuta gli stessi nomi, con le stesse parole.
+- Uno slot colore, un gruppo di varianti o un'opzione non si chiamano `constructor` o
+  `prototype`: l'app rifiuta questi nomi quando si aggiunge un personaggio.
 - Solo i campi del formato: `pkc`, `id`, `name`, `kind`, `author`, `license`, `colors`
   (`slot`, `label`, `default`, `presets`) e `variants` (`group`, `label`, `default`, `options`
   con `id` e `label`). Un campo sconosciuto è un errore: così un refuso non passa inosservato.
@@ -144,9 +167,16 @@ In più rispetto a ciò che chiede il formato:
   opzioni, e ogni opzione deve esistere nel disegno). Con due o tre gruppi un personaggio è
   molto più divertente da personalizzare.
 
-**Lingua.** L'app mostra `name` e le etichette così come le scrivi. I personaggi inclusi
-nell'app sono in italiano; qui vanno bene sia l'italiano sia l'inglese. Scrivi nella lingua
-che conosci meglio, con parole brevi e semplici ("Orecchie", "Coda", "Sciarpa").
+**Tipo.** `kind` ha due valori perché l'app elenca i personaggi in due gruppi, *Animali* e
+*Piante*. `"plant"` è per le piante e i funghi, cioè per tutto ciò che cresce dove sta.
+`"animal"` è per tutto il resto: animali, creature immaginarie, oggetti con una faccia. Un
+fungo è `plant`, un fantasma o una teiera sono `animal`.
+
+**Lingua.** Il formato ha un solo testo per `name` e per ogni `label`, e l'app lo mostra così
+come lo scrivi, in qualunque lingua sia la sua interfaccia. I dieci personaggi inclusi e il
+modello sono in italiano, ed è l'italiano che suggeriamo, per coerenza; l'inglese è accettato
+lo stesso. Usa una sola lingua per tutto il manifest, con testi brevi e semplici ("Orecchie",
+"Coda", "Sciarpa"; oppure "Ears", "Tail", "Scarf").
 
 ## Il disegno
 
@@ -176,7 +206,9 @@ E le regole di questo repository:
   toglierebbe qualcosa, il file è rifiutato, così nessuno deve chiedersi che aspetto abbia un
   personaggio dopo essere stato ripulito.
 - Niente `<!DOCTYPE>` e niente istruzioni di elaborazione (`<?xml-stylesheet …?>` e simili).
-  La dichiarazione XML `<?xml version="1.0"?>` va bene.
+  La dichiarazione XML `<?xml version="1.0"?>` va bene. Le parole `<!DOCTYPE` e `<!ENTITY` non
+  devono comparire in nessun punto del file, nemmeno dentro un commento: l'app le cerca nel
+  testo così com'è e rifiuta il file.
 - **Ogni stato del timer è diverso dall'attesa.** `focus`, `break` e `done` hanno ciascuno
   almeno un elemento con `data-pk-state` che in quello stato compare, oppure scompare: un
   oggetto, un'espressione, una posa. (L'app lo chiede solo ai suoi personaggi inclusi.)
@@ -184,22 +216,33 @@ E le regole di questo repository:
 ## L'asticella della qualità
 
 Una macchina non sa dire se un personaggio è bello. Chi fa la revisione guarda
-`previews/<id>.sheet.svg` e il personaggio dentro l'app, e si chiede:
+`previews/<id>.sheet.svg` e il personaggio in movimento, e si fa le domande qui sotto. Fra
+parentesi c'è la riga del foglio che risponde a ciascuna.
 
-- **Si legge a 64 px?** È la sua dimensione nell'elenco dei personaggi; le miniature delle
-  forme sono a 48 px. Forme grandi e semplici, testa grande, occhi grandi con un riflesso
-  bianco, tratti di 3 o 4 unità, niente di sottile.
+- **Si legge a 64 px?** L'app mostra un personaggio a 220 px nell'anteprima di *Personalizza*
+  e a 200 px nella pagina del timer, a 64 px nell'elenco dei personaggi e a 48 px nelle
+  miniature delle forme. Forme grandi e semplici, testa grande, occhi grandi con un riflesso
+  bianco, tratti di 3 o 4 unità, niente di sottile. (*Default*)
 - **Sono stati pensati tutti e quattro gli stati?** `idle` è una posa tranquilla. `focus`,
   `break` e `done` raccontano ciascuno una piccola storia (al lavoro, a riposo, in festa), e
-  gli oggetti non coprono il viso.
+  gli oggetti non coprono il viso. (*States*)
 - **Gli occhi seguono bene?** Le pupille restano dentro gli occhi guardando verso qualsiasi
-  angolo (`data-pk-eye-range` vale all'incirca *raggio dell'occhio − raggio della pupilla*), e
-  il battito di ciglia schiaccia l'occhio intero.
+  lato e qualsiasi angolo, e il battito di ciglia schiaccia l'occhio intero. La regola per
+  `data-pk-eye-range` è:
+  **raggio d'azione = raggio dell'occhio − metà dello spessore del suo contorno − raggio della pupilla**,
+  una volta in orizzontale e una in verticale quando l'occhio non è tondo. L'occhio del
+  modello ha raggio 14 in orizzontale e 16 in verticale, un contorno spesso 3 e una pupilla di
+  raggio 9, quindi il suo raggio d'azione è `3.5 5.5`. (*Eyes*: le pupille al limite del loro
+  raggio d'azione in otto direzioni, in primo piano, e gli occhi a metà del battito)
 - **I colori reggono?** Con ogni campione proposto, e con una scelta molto scura e una molto
   chiara, il viso resta leggibile: disegna i contorni con `<slot>-dark` e i tratti del viso
-  con `<slot>-ink`. I colori fissi funzionano su sfondo chiaro e su sfondo scuro.
+  con `<slot>-ink`. I colori fissi funzionano su sfondo chiaro e su sfondo scuro. Anche gli
+  oggetti e le forme facoltative hanno dei colori. (*Other colors*, *Other colors: states*,
+  *Other colors: shapes*; la pagina di `npm run play` aggiunge a ogni slot un campione molto
+  scuro e uno molto chiaro)
 - **Le forme si combinano?** Ogni opzione di ogni gruppo di varianti sta bene con ogni opzione
-  degli altri.
+  degli altri. (Una riga per gruppo, poi *Combinations*, che mette insieme le opzioni non
+  predefinite di tutti i gruppi; per una coppia che il foglio non mostra usa `npm run play`)
 - **È di famiglia?** Morbido, arrotondato, amichevole: a suo agio accanto agli altri della
   galleria, senza imitarne nessuno.
 - **È originale?** Vedi [Che cosa accetti](#che-cosa-accetti).
@@ -209,20 +252,46 @@ Una macchina non sa dire se un personaggio è bello. Chi fa la revisione guarda
 ```sh
 npm run validate -- il-mio-personaggio   # il formato e le regole del repository, un problema per riga
 npm run build                            # scrive bundles/, previews/ e le gallerie nei README
-npm run check                            # fallisce se i file generati non sono aggiornati
+npm run check                            # fallisce se un personaggio non è valido o un file generato non è aggiornato
+npm run play -- il-mio-personaggio       # scrive play/il-mio-personaggio.html: il personaggio in movimento
 npm test                                 # i test degli strumenti (servono solo se modifichi tools/)
 ```
 
-Poi **guardalo**:
+`npm run check` prima di tutto valida. Finché un personaggio non è valido stampa gli stessi
+problemi di `validate` e si ferma lì: correggili, poi lancia `npm run build`.
 
-- apri `previews/il-mio-personaggio.sheet.svg` in un browser: dimensioni, stati, ogni opzione
-  delle varianti, altri colori, sfondo chiaro e scuro;
-- carica `bundles/il-mio-personaggio.pkc.json` nell'app (Personalizza → Aggiungi personaggio)
-  e guardalo respirare, sbattere le palpebre, seguire il puntatore e attraversare un Pomodoro
-  intero. Le anteprime sono immagini ferme; il movimento lo mostra solo l'app.
+Poi **guardalo**: apri `previews/il-mio-personaggio.sheet.svg` in un browser. Mostra le
+dimensioni usate dall'app su sfondo chiaro e scuro, i quattro stati, ogni opzione di ogni
+gruppo di varianti, le opzioni non predefinite insieme, altri colori (anche sugli stati e
+sulle forme facoltative), e gli occhi al limite del loro raggio d'azione e a metà del battito
+di ciglia.
 
 I controlli leggono soltanto i tuoi due file. Niente di ciò che sta nella cartella di un
 personaggio viene mai eseguito.
+
+## Guardalo muoversi
+
+Le anteprime sono immagini ferme. Per vedere un personaggio vivo ci sono due modi, e per il
+primo basta questo repository.
+
+1. **`npm run play -- il-mio-personaggio`** scrive `play/il-mio-personaggio.html`, una pagina
+   che non carica niente dalla rete. Aprila in un browser: il personaggio respira e fa i suoi
+   altri movimenti, sbatte le palpebre e segue il puntatore con gli occhi, e dei pulsanti
+   cambiano i quattro stati, ogni forma, ogni campione di colore (più un colore molto scuro e
+   uno molto chiaro), le dimensioni e lo sfondo. La pagina usa il foglio di stile del motore
+   dell'app e le stesse regole dell'app; le sue scritte sono in inglese. La cartella `play/` è
+   ignorata da Git: non metterla nel commit.
+2. **Nell'app.** Apri Pomodoro Paws, vai su **Personalizza** e premi **Aggiungi
+   personaggio**. Scegli `bundles/il-mio-personaggio.pkc.json`, oppure i due file separati
+   `character.svg` e `manifest.json` insieme. Il personaggio si aggiunge agli altri: sotto
+   **Anteprima**, il selettore **Cosa sta facendo** lo mostra *In attesa* (idle), *Al lavoro*
+   (focus), *In pausa* (break) e *Festeggia* (done). Poi fagli attraversare un Pomodoro
+   intero.
+
+Il riferimento è l'app, quindi il secondo modo va fatto ogni volta che puoi. **Se nella tua
+versione dell'app non c'è il pulsante *Aggiungi personaggio*, quella versione non sa ancora
+aggiungere personaggi**: allora per una pull request basta `npm run play`. Scrivilo nella
+pull request, e chi mantiene il repository proverà il personaggio nell'app.
 
 ## Apri la pull request
 
@@ -254,7 +323,8 @@ personaggio viene mai eseguito.
    mai un personaggio. Un controllo rosso arriva con l'elenco dei problemi, uno per riga, nel
    log e accanto al file.
 2. **Una persona lo guarda**: i due file (un SVG è testo, e viene letto), il foglio di
-   anteprima, il personaggio in funzione nell'app, e l'[asticella della qualità](#lasticella-della-qualità).
+   anteprima, il personaggio in movimento (con `npm run play` e nell'app), e
+   l'[asticella della qualità](#lasticella-della-qualità).
    Può chiedere modifiche, o suggerirle. Le piccole correzioni (un'etichetta, un colore)
    possono essere aggiunte direttamente al tuo ramo, se permetti le modifiche da parte di chi
    mantiene il repository.

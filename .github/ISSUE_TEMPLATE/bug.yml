@@ -14,7 +14,7 @@ body:
       label: Where is the problem? / Dov'è il problema?
       options:
         - "A character / Un personaggio"
-        - "The tools: validate, build, check, new / Gli strumenti: validate, build, check, new"
+        - "The tools: validate, build, check, play, new / Gli strumenti: validate, build, check, play, new"
         - "The documents / I documenti"
         - "Something else / Altro"
     validations:
